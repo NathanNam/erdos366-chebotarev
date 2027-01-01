@@ -1,0 +1,5 @@
+bits 200 threads 4 rows 350481 jobs 350622 expected 21526908667
+visited 21526908667 survivors 1526717781 stripped 414623215 hits 0
+real 37.62
+user 148.70
+sys 0.59

@@ -1,0 +1,56 @@
+import SK257Major
+import SK257Combine
+
+namespace Erdos366.Skeleton.Neutral
+open scoped Classical Topology
+open NumberField Filter OAI.NumberTheory.Transcendence.Arith OAI.NumberTheory.Beal
+open OAI.NumberTheory.Beal.Cone OAI.NumberTheory.Beal.ProbeCalculus
+open Erdos366.Skeleton.Depths Erdos366.Skeleton.Calibration
+open Global366 Global366.SlotEnergy
+open Erdos366.LeafScale
+attribute [local instance] Erdos366.Columns.library_profiles
+noncomputable section
+set_option autoImplicit false
+set_option maxHeartbeats 5200000
+set_option maxRecDepth 8200
+
+variable {E : Type} [Field E] [NumberField E] [IsGalois ℚ E] {x y : E}
+  {P S L : Type} [Fintype P] [Fintype S] [Fintype L] {n G : ℕ}
+  (d : Presentation x y P S L n)
+
+
+open PowerPrice Finset
+open scoped Matrix.Norms.L2Operator BigOperators
+variable {K X J : Type} [Field K] {A : Env X}
+  [Fintype X] [Nonempty X] [Fintype J]
+  (P : WindowPrice.Mux K A J (Fin 2) 1)
+local notation "ν[" a "]" => Var (P.Assign a) P.Term
+set_option maxHeartbeats 10000000
+attribute [local instance] Cone.costs
+variable [NumberField K]
+local notation "Ω" => AlgebraicClosure K
+local notation "ι₀" => algebraMap K Ω
+variable (d : PairData181)
+local notation "U₀" => system196 d ι₀ (embedding196 K)
+
+/-- The unmodified deformation predicate for a conjugate pair,
+at every positive integer zoom and with a fully specified budget. -/
+theorem pairDeformation257 (α κ : ℝ)
+    (hi : (P.win 0).d = 1) (hj : (P.win 1).d = 1)
+    (hpi : Fintype.card (P.Piece 0) = 1) (hpj : Fintype.card (P.Piece 1) = 1)
+    (hp : P.page 0 0 = P.page 1 0)
+    (hc : ∀ (φ : K →+* ℂ) z, φ ((P.win 1).x z : K) = star (φ ((P.win 0).x z : K)))
+    {q t m n y : ℝ} (hq : 0 < q) (ht : 0 < t) (hm : 0 < m) (hn : 0 < n) (hy : 1 ≤ y) :
+    ∀ᶠ T : ℝ in atTop, ∀ ε : ℝ, 0 ≤ ε → ∀ D : ℕ, 0 < D →
+      deformation210 P d T D α ε κ (budget257 P d T α κ q t m n y D) := by
+  obtain ⟨p,_,hev⟩ := major257 P α hi hj hpi hpj hp hc hq ht hm hn hy
+  obtain ⟨M,hM⟩ := hev.exists
+  let v := offset257 P α q t m n y
+  filter_upwards [payment256 P d κ M v] with T hT
+  intro ε hε D hD
+  exact combine257 P d T D α ε κ M v D p (bound257 P q t m n y D)
+    hε (Nat.cast_pos.mpr hD) (invariant257 P q t m n y D) hT (hM T D hD)
+
+end
+end Erdos366.Skeleton.Neutral
+#print axioms Erdos366.Skeleton.Neutral.pairDeformation257

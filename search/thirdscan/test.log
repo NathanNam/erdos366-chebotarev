@@ -1,0 +1,6 @@
+synthetic comparison by trial factorization 31749 checks; 29 positives
+all triples at 72 bits, direct enumeration and direct factorization 7973 hits 0
+boundary, perfect-power and residue controls passed
+all-residue direct tests 8213 planted modular tests 328096 primes 82025 planted p^2*t^3 tests 188
+fixed-200 direct products and trial squarefreeness verified 350481 rows 21526908667 candidates
+PASS

@@ -1,0 +1,884 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable,array}
+
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\setlength{\emergencystretch}{2em}
+\usepackage[margin=1.15in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}{Hypothesis}
+\renewcommand{\thehypothesis}{\Alph{hypothesis}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\raggedbottom
+
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\WQ}{W_{\Q}}
+\newcommand{\dR}{\,dR}
+
+\begin{document}
+\title[Erd\H{o}s Problem 366 and the Chebotarev density theorem]{Erd\H{o}s Problem 366: a formal reduction to the\\
+Chebotarev density theorem and a finite computation}
+\author{Nathan Dae Hyun Nam}
+\author{Brandon Yoonsu Nam}
+\thanks{Nathan Dae Hyun Nam: ORCID 0009-0009-7587-4080.}
+\date{January 1, 2027. Draft of version 2; not submitted.}
+\hypersetup{pdftitle={Erdos Problem 366: a formal reduction to the Chebotarev density theorem and a finite computation},pdfauthor={Nathan Dae Hyun Nam, Brandon Yoonsu Nam}}
+\begin{abstract}
+Erd\H{o}s Problem~366 asks whether a powerful integer $n$ can have a
+cube-full successor. We prove in Lean that no such $n$ exists, assuming
+two explicit statements: an estimate for the distribution of primes in
+a fixed Galois number field, with the classical error term, and a
+finite search over $21{,}526{,}908{,}667$ triples. The estimate follows
+from the effective Chebotarev density theorem of Lagarias and
+Odlyzko in the explicit form of Das, Kadiri and Ng; this last step is
+an argument on paper. The first version of this paper assumed instead
+the absolute spectral height inequality stated in the
+preprint~\cite{OAI}. That assumption is removed: the part of the
+argument of~\cite{OAI} needed here is formalized. We also keep the
+bound $n+1<2^{456}$ for any solution, which uses no unproved
+statement. The method is that of~\cite{OAI}; the contribution here is
+the formalization and the specialization to this problem. The finite
+search is external to Lean. The proofs and the paper were created with
+the AI systems GPT-6.3 Astra and Claude Fable~5.2; see
+Section~\ref{sec:status}.
+\end{abstract}
+
+\maketitle
+\markboth{Erd\H{o}s Problem 366}{A formal reduction to the Chebotarev density theorem}
+\section{Introduction}
+
+A positive integer $n$ is \emph{$k$-full} if $p^k\mid n$ for every prime $p\mid n$. The
+$2$-full integers are called \emph{powerful} and the $3$-full integers \emph{cube-full}.
+Problem~366 in Bloom's collection~\cite{Bloom} asks whether a positive
+powerful integer can be immediately followed by a cube-full integer.
+The order matters. For example,
+$8=2^3$ and $12167=23^3$ have powerful successors
+$9=3^2$ and $12168=2^3\cdot3^2\cdot13^2$.
+Golomb~\cite{Golomb} recorded the second pair. Neither pair answers
+Problem~366. As Mahler observed~\cite{Bloom}, the Pell equation
+$x^2-8y^2=1$ produces infinitely many consecutive powerful integers
+$8y^2,x^2$. Guy~\cite[Problem B16]{Guy} discusses the related question
+of consecutive cube-full integers.
+Erd\H{o}s conjectured that there are no three consecutive powerful
+integers; see~\cite{NamPowerful} and the references there.
+
+\begin{theorem}\label{thm:main}
+Assume Hypothesis~\ref{hyp:C} (the prime estimate of
+Section~\ref{sec:cheb}) and Hypothesis~\ref{hyp:F} (the finite search
+of Section~\ref{sec:scan}). Then there is no positive powerful integer
+$n$ such that $n+1$ is cube-full.
+\end{theorem}
+
+\begin{theorem}\label{thm:bound}
+If $n$ is a positive powerful integer and $n+1$ is cube-full, then $n+1<2^{456}$.
+\end{theorem}
+
+Both theorems are proved in Lean~4~\cite{Lean4} with
+Mathlib~\cite{Mathlib}. Theorem~\ref{thm:bound} uses neither
+hypothesis. Theorem~\ref{thm:main} is the declaration
+\lean{Erdos366.Skeleton.Neutral.upward2Spectral1894}, and its two
+hypotheses appear in it as explicit premises.
+
+\begin{corollary}\label{cor:cond}
+Assume the effective Chebotarev density theorem in the form
+of~\cite[Corollary~1.4]{DKN} and Hypothesis~\ref{hyp:F}. Then no
+powerful integer is followed by a cube-full integer.
+\end{corollary}
+
+The corollary follows from Theorem~\ref{thm:main} and
+Proposition~\ref{prop:cheb}, which derives Hypothesis~\ref{hyp:C}
+from~\cite{DKN}. That derivation is on paper and has not been checked
+by a person; see Section~\ref{sec:status}.
+
+\subsection*{Relation to earlier work}
+Conditional negative answers were known. Corollary~2 of~\cite{Gaps}
+combines a conditional cutoff of $2^{84}$ with searches through
+$10^{31}$. DeLise~\cite{DeLise,DeLiseHex} obtains $2^{98.65}$
+conditionally for the cube-full term and formalizes a deduction in an
+abstract model. The first version of this paper~\cite{V1} proved in
+Lean that a stable comparison for one marked point of the projective
+line, with an additive tolerance of $0.0514157$, and the finite search
+imply the answer. All of these assume the absolute spectral height
+inequality of~\cite{OAI}, whose proof has not been formalized or
+refereed.
+
+The present version does not assume that inequality. The
+preprint~\cite{OAI} derives it from a grouped price inequality
+(its Theorem~5.1) and a calibration (its Theorem~7.4), using a
+Chebotarev estimate from the companion text. We formalize this
+derivation for the marked points that arise from a solution of
+Problem~366, and only for them. Section~\ref{sec:formal} lists what
+is formalized and how it differs from~\cite{OAI}. We do not claim a
+formal proof of the general inequality of~\cite{OAI}.
+
+A proof of the nonexistence has also been announced by
+Xeff~\cite{Xeff}. We have not verified that work and make no claim
+about its relation to the argument here.
+
+\section{The prime estimate}\label{sec:cheb}
+
+Let $F$ be a finite Galois extension of $\Q$ of degree $d>1$ with
+group $G$. For a rational prime $p$ unramified in $F$ and a prime
+$\mathfrak p\mid p$ of $F$ with residue degree $f_{\mathfrak p}$, let
+$\mathrm{Frob}_{\mathfrak p}\in G$ be the automorphism with
+$\mathrm{Frob}_{\mathfrak p}(z)\equiv z^p\pmod{\mathfrak p}$ for all integers $z$ of $F$.
+For a subset $S\subseteq G$ put
+\[
+ w_S(p)=\sum_{\substack{\mathfrak p\mid p\\ \mathrm{Frob}_{\mathfrak p}\in S}}\frac{f_{\mathfrak p}}{d}
+ \quad(p\text{ unramified}),\qquad w_S(p)=0\quad(p\text{ ramified}).
+\]
+
+\begin{hypothesis}[Prime estimate]\label{hyp:C}
+For every finite Galois extension $F/\Q$ of degree $d>1$ with no real
+embedding there are constants $c,C_1,C_2>0$ such that, for $S=G$ and
+for every one-element set $S=\{\sigma\}\subseteq G$,
+\begin{align}
+ \Bigl|\sum_{p\le x}w_S(p)\log p-\frac{|S|}{d}\,x\Bigr|
+   &\le C_1\,x\,e^{-c\sqrt{\log x}}\qquad\text{for all real }x\ge2,\label{eq:C1}\\
+ \Bigl|\sum_{p\in J}w_S(p)\frac{\log p}{p}-\frac{|S|}{d}\int_J\frac{dt}{t}\Bigr|
+   &\le C_2\,e^{-c\sqrt{\log\inf J}}\label{eq:C2}
+\end{align}
+for every bounded interval $J\subset[2,\infty)$, with either kind of endpoint.
+\end{hypothesis}
+
+In Lean this is \lean{Erdos366.Skeleton.Prime.Spectral96}. The
+constants may depend on $F$, and no uniformity in $F$ is required. It
+is the statement called Lemma~9.6 in the companion text of~\cite{OAI},
+restricted to the fields and subsets used here.
+
+\begin{proposition}\label{prop:cheb}
+Hypothesis~\ref{hyp:C} follows from~\cite[Corollary~1.4]{DKN}.
+\end{proposition}
+
+The result of~\cite{DKN} refines the theorem of Lagarias and
+Odlyzko~\cite[Theorem~9.2]{LO}. For a conjugacy class $C$ of $G$ put
+$\delta_C=|C|/d$ and let $\psi_C(x)$ be the sum of $\log p$ over pairs
+$(p,m)$ with $p$ unramified, $m\ge1$, $p^m\le x$ and the class of
+$\mathrm{Frob}_p^{\,m}$ equal to $C$. Let $D$ be the absolute
+discriminant of $F$. Corollary~1.4 of~\cite{DKN} states that, for
+$\log x\ge729\,d(\log D)^2$,
+\begin{equation}\label{eq:DKN}
+ \frac{|\psi_C(x)-\delta_Cx|}{\delta_Cx}\le\frac{x^{\beta_0-1}}{\beta_0}+175\,e^{-0.23\sqrt{\log x/d}},
+\end{equation}
+where the first term is present only if the Dedekind zeta function of
+$F$ has an exceptional real zero $\beta_0$, and then $0<\beta_0<1$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:cheb}]
+Put $a=0.23/\sqrt d$, $X=\exp(729\,d(\log D)^2)$ and $t=\sqrt{\log x}$.
+
+\emph{The exceptional zero.} Since
+$-(1-\beta_0)t^2+at\le a^2/(4(1-\beta_0))$, we have
+$x^{\beta_0-1}/\beta_0\le Be^{-at}$ with
+$B=\beta_0^{-1}\exp(a^2/(4(1-\beta_0)))$. The constant $B$ depends on $F$.
+
+\emph{Prime powers.} Let $\theta_C(x)$ be the part of $\psi_C(x)$ with
+$m=1$. Then $0\le\psi_C(x)-\theta_C(x)\le\sqrt x\log x\le(4/e)e^{a^2}xe^{-at}$.
+
+\emph{Small $x$.} For $2\le x<X$ we have $0\le\theta_C(x)\le x\log x$,
+hence $|\theta_C(x)-\delta_Cx|\le(1+\log X)e^{a\sqrt{\log X}}\,xe^{-a\sqrt{\log x}}$.
+Together with \eqref{eq:DKN} this gives, for all real $x\ge2$ and all
+$C$,
+\begin{equation}\label{eq:theta}
+ |\theta_C(x)-\delta_Cx|\le M\,xe^{-a\sqrt{\log x}},\qquad
+ M=175+B+\tfrac4ee^{a^2}+(1+\log X)e^{a\sqrt{\log X}}.
+\end{equation}
+
+\emph{Single elements.} Let $p$ be unramified with Frobenius class
+$C_p$. The $g$ primes above $p$ have the same residue degree $f$, with
+$gf=d$, and their Frobenius elements run over $C_p$, each occurring
+$g/|C_p|$ times. Hence $w_S(p)=|S\cap C_p|/|C_p|$ and
+\[
+ \sum_{p\le x}w_S(p)\log p=\sum_C\frac{|S\cap C|}{|C|}\,\theta_C(x),\qquad
+ \sum_C\frac{|S\cap C|}{|C|}\,\delta_C=\frac{|S|}{d}.
+\]
+There are at most $d$ classes, so \eqref{eq:theta} gives \eqref{eq:C1}
+with $C_1=dM$ and exponent $a$. If~\cite{DKN} uses the inverse
+Frobenius, apply \eqref{eq:theta} to $C^{-1}$, a class of the same size.
+
+\emph{Intervals.} Write $\mu=|S|/d$ and $R(t)=\sum_{p\le t}w_S(p)\log p-\mu t$.
+For $2\le u\le v$, partial summation gives
+\[
+ \sum_{u<p\le v}w_S(p)\frac{\log p}{p}-\mu\log\frac vu
+ =\frac{R(v)}v-\frac{R(u)}u+\int_u^v\frac{R(t)}{t^2}\,dt .
+\]
+With $s=\sqrt{\log u}$ the right-hand side is at most
+$2C_1e^{-as}+2C_1a^{-2}(1+as)e^{-as}\le(2C_1+4C_1a^{-2})e^{-as/2}$. An
+endpoint of $J$ contributes at most one further term
+$w_S(p)\log p/p$, which is bounded by a constant multiple of
+$e^{-as/2}$. This gives \eqref{eq:C2} with $c=a/2$, and \eqref{eq:C1}
+holds with the same $c$.
+\end{proof}
+
+The constants produced by this proof are not explicit in any useful
+sense, because of $B$. Hypothesis~\ref{hyp:C} requires only their
+existence.
+
+\section{The comparison}\label{sec:hyp}
+
+This section recalls the comparison of the first version. It is stated
+for a general point, but Theorem~\ref{thm:comparison} below concerns
+only the points of Section~\ref{sec:reduction}.
+
+\subsection{Heights and the order profile}
+Let $E/\Q$ be a finite Galois extension of degree $e$ with no real embedding. For a finite
+place $v\mid p$ of $E$ write $n_v=[E_v:\Q_p]/e$ and normalize $|p|_v=p^{-1}$, so that
+$\sum_{v\mid p}n_v=1$. On $\C^2$ use the \emph{hexagonal norm}
+\[
+ \|(x,y)\|^2=\frac{|x|^2+|y|^2+|x+y|^2}{\sqrt3},
+\]
+whose Gram matrix has determinant one. For $P=(x:y)\in\PP^1(E)$ put
+\[
+ h(P)=\frac1e\sum_{\tau:E\hookrightarrow\C}\log\|(\tau x,\tau y)\|
+      +\sum_v n_v\log\max\{|x|_v,|y|_v\}.
+\]
+The point is \emph{nonrational} if $y\ne0$ and $x/y\notin\Q$.
+
+Write $f$ for the fixed step function on $(0,\infty)$ given by
+\[
+ f={\bf1}_{[1,5)}+{\bf1}_{[5/4,15/4)} .
+\]
+For $dR(u)=du/u^2$ and $dB(u)=du/u$, write $R(g)=\int g\dR$ and
+$B(g)=\int g\,dB$. Then $R(f)=4/3$ and $B(f)=\log 15$.
+We reserve $a$ for the integer $n+1$.
+
+\subsection{Local data}
+At each finite place $v\mid p$ fix the two rows $\alpha_v,\beta_v$ of a matrix in
+$\mathrm{SL}_2(\Z)$ and a real weight $w_v\ge0$, with $w_v=0$ for all but finitely many $v$.
+We require $P=[\alpha_v+s_v\beta_v]$ with $|s_v|_v\le1$. Such a basis exists at every place.
+The \emph{flag height} is $h(\alpha_v)=\log\|\alpha_v\|$.
+
+\begin{definition}[Local gain, following {\cite[Section~2.1]{OAI}}]\label{def:gain}
+For each $v\mid p$ use the embedding $E\hookrightarrow\C_p$ fixed by
+\lean{Global366.atPlace}. Write $\nu=-\log|\cdot|_v$, so $\nu(p)=\log p$.
+Let $A=W(\mathcal O_{\C_p^\flat})$ be the Witt ring of the tilt, with
+Frobenius $\varphi$, Fontaine evaluation $\theta$, $\theta_s=\theta\varphi^s$
+and $\ker\theta_s=\xi_s A$. At base frequency $1\le u<p$, the active
+slots are the integers $s$ with $a_s=f(p^s u)>0$.
+For $x\in(\log p)\Q$ let $T_x$ be a Teichm\"uller bracket of valuation $x$
+for $x\ge0$, using $T_{-x}^{-1}$ for $x<0$. Thus $\nu(\theta_s T_x)=p^s x$.
+First suppose $u w_v/2\in(\log p)\Q$. Start from the columns
+$Y\in\operatorname{Frac}(A)^2$ satisfying
+\[
+ \alpha_vY\in T_{uw_v/2}A,\qquad \beta_vY\in T_{-uw_v/2}A .
+\]
+At slot $s$ take a local representative $\lambda_{v,s}$ of $P$ with
+minimum coordinate valuation zero. Use its algebraic lift over $\Q_p$
+with the prescribed evaluation in $A[1/p]/(\xi_s^{a_s})$.
+Read the layers $j=0,\ldots,a_s-1$ in increasing order at each slot.
+On the kernel of earlier readings, the map at $(s,j)$ sends $Y$ to
+$\theta_s(\lambda_{v,s}Y/\xi_s^j)$. Its pivot $m_{s,j}(u)$ is the least
+valuation of a nonzero output. For each reading order extend the pivots
+to real shifts by continuity. Define
+\[
+ D_v^0=\int_{[1,p)}\sum_s p^{-s}\sum_{0\le j<a_s}m_{s,j}(u)\dR(u),\qquad
+ G_v=D_v^0-\tfrac12C_p^0,
+\]
+with the scalar contacts
+$C_2^0=\tfrac{11}{12}\log2$, $C_3^0=\tfrac4{15}\log3$ and $C_p^0=0$ for $p\ge5$.
+\end{definition}
+
+In this profile $s$ is active exactly when $s\ge0$ and $p^s u<5$.
+At $p=2$ slot 2 ends at $u=5/4$, and at $p=3$ slot 1 ends at $u=5/3$.
+For $p\ge5$ only slot 0 is possible, and there is no active slot for $5\le u<p$.
+The contact for an order function $g$ is
+\[
+ C_p^0(g)=(\log p)\sum_{k\ge1}\int_0^\infty g(z)g(z/p^k)\dR(z),
+ \qquad C_p^0=C_p^0(f).
+\]
+The development proves independence of the interleaving for the pivot
+sums it uses. In Lean the test parameter is $w_v/\log p$, while
+\lean{Global366.D} returns $D_v^0/\log p$. The local charge subtracts
+$w_vh(\alpha_v)$ in logarithmic units.
+
+\subsection{Stability and the archimedean constants}
+Give the line $[\alpha_v]$ the mass $n_vw_v$ for each $v$, and distribute the mass
+$R(f)=4/3$ equally among the Galois conjugates of $P$. The data are \emph{stable} if the total
+mass on every line of $\PP^1(E)$ is at most
+$\tfrac12\bigl(\sum_vn_vw_v+\tfrac43\bigr)$.
+
+Let $C_P(f)$ and $D_P(f)$ be the quadratic forms of \cite[Section~2.1]{OAI} for a constant
+mark, with the reflection sign $+1$, which \cite{OAI} permits. With
+$\Gamma_0=\gamma+\log2\pi$ and $F(t)=t\log t$, and writing the three positive intervals of constancy
+of $f$ in the variable $1/u$ as $[l_I,h_I]$ with values $f_I$,
+\begin{align*}
+ C_P(f)&=\tfrac12\sum_If_I^2\bigl(F(h_I)-F(l_I)-F(h_I-l_I)-\Gamma_0(h_I-l_I)\bigr)
+        -\tfrac12\sum_{\{I,J\}}f_If_J\iint_{I\times J}\frac{ds\,ds'}{|s-s'|},\\
+ D_P(f)&=\tfrac14\sum_{I,J}f_If_J\iint_{I\times J}\frac{ds\,ds'}{s+s'}.
+\end{align*}
+The first sum over pairs counts each unordered pair of distinct intervals
+once. The reflection integral uses all ordered pairs, including the diagonal.
+Numerically $C_P(f)\approx-2.203592$ and $D_P(f)\approx0.416780$.
+Put $\cA=C_P(f)+D_P(f)$.
+
+\begin{definition}[Stable comparison with tolerance $\delta$]\label{hyp:S}
+The \emph{stable comparison with tolerance $\delta$} is the following
+statement. For every finite Galois extension $E/\Q$ with no real embedding, every nonrational
+$P\in\PP^1(E)$ and all stable local data as above, the series below converges and
+\begin{equation}\label{eq:S}
+ \sum_p\sum_{v\mid p}n_v\bigl(G_v-w_vh(\alpha_v)\bigr)\ \le\ \tfrac43\,h(P)+\tfrac12\cA+\delta .
+\end{equation}
+\end{definition}
+
+The series has finite support in the formal model. For a fixed nonrational
+point, the zero-weight gains vanish outside a finite exceptional set.
+The lower cutoff on the formal flag cost is inactive because the hexagonal
+norm of a primitive integral row exceeds one and $B(f)>0$.
+
+The inequality \eqref{eq:S} with $\delta=0$ is a specialization
+of~\cite[Theorem~2.1]{OAI}; see~\cite[Proposition~2.2]{V1} for the
+comparison of definitions. Brandon Yoonsu Nam checked two parts of
+that comparison by hand: that the order function $f$ is admissible with
+$R(f)=4/3$ and $B(f)=\log15$, and that the stability condition used
+here agrees with that of~\cite{OAI} for $f$ and a constant mark. These
+definitions are unchanged in the present version. The comparison with
+the preprint is no longer a step of the proof, since the theorem
+of~\cite{OAI} is no longer assumed.
+
+\begin{theorem}\label{thm:comparison}
+Assume Hypothesis~\ref{hyp:C}. Then the comparison \eqref{eq:S} holds,
+with tolerance $0.051+t(a)$, for the points and local tests of
+Section~\ref{sub:box}. Precisely, \lean{Global366.Comparison200} holds.
+\end{theorem}
+
+The stable comparison of Definition~\ref{hyp:S} is not proved in
+general, for any tolerance.
+
+\section{What is formalized}\label{sec:formal}
+
+Theorem~\ref{thm:comparison} is obtained by formalizing, for the
+objects of this application, the chain of results by which~\cite{OAI}
+derives its inequality. Table~\ref{tab:chain} lists the main steps.
+Numbers refer to~\cite{OAI}, edition of December~14, 2026, and to its
+companion texts.
+
+\begin{table}[ht]
+\caption{The formalized chain}\label{tab:chain}
+\small\begin{tabular}{@{}lll@{}}
+\toprule
+Result of~\cite{OAI} & Content & Lean declaration\\
+\midrule
+Lemmas 5.5, 5.6 & cascade estimates & \lean{proof55}, \lean{proveSource56}\\
+Proposition 5.4 & product formula for cascades & \lean{proof54}\\
+Corollary 5.10 & matrix rule & \lean{proof510}\\
+Theorem 5.1 & grouped price inequality & \lean{proof51}\\
+\quad for the calibration tests & & \lean{grouped1492}\\
+Propositions 7.19--7.21 & selection and frames & \lean{framed1804Split}\\
+Theorem 7.4 & calibration & \lean{calibrationPlan1496}, \lean{select1492}\\
+Lemma 9.6 (companion) & Chebotarev estimate & assumed: Hypothesis~\ref{hyp:C}\\
+\quad use for split primes & & \lean{windows1878}\\
+\quad use for the stage estimate & & \lean{oldStages_of_density}\\
+Comparison & Theorem~\ref{thm:comparison} & \lean{comparison380}\\
+Conclusion & Theorem~\ref{thm:main} & \lean{upward2Spectral1894}\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize All names are in the namespace \lean{Erdos366.Skeleton.Neutral}.}
+\end{table}
+
+Three points need to be stated plainly.
+
+\emph{Scope.} The Lean statements are specializations. They concern
+the price systems, tests and plans constructed for this application,
+and they are not the general statements of~\cite{OAI}. Of the $119$
+statements of~\cite{OAI} and its companions that the development
+tracks, $72$ have a Lean proof in this restricted sense somewhere in
+the development. Theorem~\ref{thm:main} does not use all of them, and
+it uses none of the other $47$.
+
+\emph{One deviation.} In its construction of frames,~\cite{OAI} uses
+primes that split completely and whose prime factors are principal.
+It obtains them from the Chebotarev estimate applied to the Hilbert
+class field. The formal proof uses primes that split completely, with
+no condition of principality, and a modified construction. This is why
+Hypothesis~\ref{hyp:C} concerns the field $F$ itself and no class field
+theory is assumed. A second formal theorem follows~\cite{OAI} more
+closely and assumes principal primes in short intervals; it is not
+used here.
+
+\emph{Meaning of the statements.} Lean certifies that the proofs are
+correct for the statements as written. That those statements express
+Theorem~\ref{thm:main} depends on a short list of definitions:
+\lean{Nat.Full}, \lean{Erdos366Paper.NoSolution},
+\lean{Weighted93.Predecessors200} and
+\lean{Erdos366.Skeleton.Prime.Spectral96} with the four definitions it
+unfolds to. These are reproduced with commentary in the repository.
+
+\section{The reduction}\label{sec:reduction}
+
+The following outlines give the numerical inequalities used in Lean.
+Their local estimates, including the cases of $2$ and $3$, are in the
+accompanying development.
+
+\subsection{The unconditional bound}
+The proof uses the one-band inequality of~\cite{OAIrepo}, formalized
+as \lean{Spectral.inequality}. Let the data satisfy the stability and
+local conditions in \lean{Spectral.Input} over a totally complex
+Galois extension of $\Q$. For a band $I=[l,h)$ put $D=1/l-1/h$.
+In the library's normalization,
+\[
+ \sum_{v\ \mathrm{finite}} n_v
+   \bigl(\psi_v(I)+2D\delta_v-w_v S_v\bigr)
+ \ \le\ D\bigl(j+2\log(h/l)+4\theta(I)\bigr).
+\]
+Here $n_v$ is the place weight, $\delta_v$ is minus the logarithm of
+the local maximum norm of the input vector, and
+$\psi_v(I)=\int_I\min(w_v,2c_v/u-w_v,d_v/u)\,du/u$
+for the local flag parameters $(w_v,c_v,d_v)$. For the input matrix
+$L$, put $\Xi_\sigma=1+\sigma(L)^*\sigma(L)$. Then $j$ is the average
+of $\frac12\log|\det\Xi_\sigma|$ over complex embeddings, $S_v$ is the
+average flag penalty \lean{Flag.fee} for these metrics, and $\theta(I)$
+is the band constant \lean{Spectral.theta}. The library derives the
+cyclic comparison used below from this inequality.
+
+Put $a=n+1$. For $n<2^{182}$ the result is immediate. Otherwise take
+$X^2=-n$ and the two quartics
+\[
+ z^4-8Xz^3+18z^2-27,\qquad z^4+8Xz^3+18z^2-27.
+\]
+For this family the local bounds in \lean{OcticScore.allScores} give
+the weighted prime contribution
+$0.10006125\log a-\log 2-\log 3$ as a lower bound.
+Indeed the ordinary rate is $(0.54997+0.25052)/8$ per unit of
+multiplicity in $a$, with a deduction of one unit at each of $2$ and $3$.
+The one-band comparison, applied to the eight roots with parameter
+$q=3.87$ and with the frame used in the development,
+yields \cite{OAIrepo}
+\begin{align*}
+ 0.10006125\log a-\log 2-\log 3
+ &\le \tfrac1{12}\log n+\tfrac16\log8+0.0001+\tfrac12\log3\\
+ &\qquad+\max(0,\log24+b(q)),\\
+ b(q)&=2\log q+2\bigl(\tfrac q{q-1}\log q-\log(q-1)\bigr)-4.83.
+\end{align*}
+Here \lean{OcticGlobal.bound} combines the height and local estimates.
+Moving the two negative logarithms to the right gives constant term
+less than $5.284$. But $(0.10006125-1/12)\,456\log2>5.284$.
+Since $n<a$, we obtain $a<2^{456}$.
+
+
+\subsection{A cover of the line}
+Suppose $n$ is powerful and $a=n+1$ is cube-full. Consider
+\[
+ \Phi_a(U)=(U^6-1)(U^6-9)^3+64\,a\,U^{18}.
+\]
+The identity $(w-1)(w-9)^3+64w^3=(w^2+18w-27)^2$ shows that at a root $U$, with $w=U^6$,
+\[
+ (w-1)(w-9)^3=-64\,a\,w^3,\qquad (w^2+18w-27)^2=-64\,n\,w^3 .
+\]
+Thus the rational function $-(w-1)(w-9)^3/(64w^3)$, which has zeros of order $1$ and $3$,
+takes the value $a$ at $w$, while the same function minus one, which has two double zeros,
+takes the value $n$. Cube-fullness of $a$ and powerfulness of $n$ become statements about how close $w$ is,
+at each prime, to these zeros.
+
+Take the splitting field $E$ of $\Phi_a(U)(U^2+U+1)$ over $\Q$, and
+fix a primitive cube root of unity $\zeta\in E$. This Galois field has
+no real embedding. For each of the $24$ roots $U$ of $\Phi_a$, counted
+with multiplicity, put
+\[
+ P_U=(1-U:\ \zeta-\zeta^2U)\in\PP^1(E).
+\]
+For $a\ge36$ these points are nonreal at every embedding, hence nonrational.
+
+\subsection{Two bounds for one quantity}
+Write $a=x^3y^4z^5$ with $yz$ squarefree, which is possible exactly when $a$ is cube-full,
+and define the \emph{weight}
+\[
+ W(a)=x^6y^{11}z^{16}=\prod_{p^m\,\|\,a}p^{\,2m+3(m\bmod 3)} .
+\]
+The set of primes is $S=\{2,3\}\cup\{p:p\mid an\}$. Write
+$s_p$ for the local score defined in Appendix~\ref{app:scores} at
+$m=\operatorname{ord}_p(a)$ and $r=\operatorname{ord}_p(n)$.
+Let $c_0=\frac{11}{12}\log2+\frac4{15}\log3$. With the sum over the
+four roots $w$ of $(w-1)(w-9)^3+64aw^3$ counted with multiplicity, set
+\begin{align*}
+ M(a)&=\tfrac14\sum_w\log(1+|w|^{1/3})+\tfrac12\log3,\\
+ \operatorname{exc}(a,n)&=\sum_{p\in S}s_p\log p-M(a)-\frac{\cA+c_0}{4/3}.
+\end{align*}
+The same quantity measures the arithmetic lower bound and the analytic
+upper bound. The factor $3/2$ below is $2/R(f)$.
+
+\begin{proposition}[Lower bound]\label{prop:lower}
+If $n$ is powerful, $a=n+1$ is cube-full, $a\ge2^{60}$ and $W(a)\ge2^{200}$,
+then $\operatorname{exc}(a,n)>\tfrac32\cdot0.0514157$.
+\end{proposition}
+\begin{proof}
+Put $\rho=0.7894/8-1/12$. The prime estimates of Appendix~\ref{app:scores} give
+\[
+ \sum_{p\in S}s_p\log p\ge
+ \tfrac1{12}\log a+\tfrac{\rho}{2}\log W(a)-0.09375\log2-0.60\log3.
+\]
+The checked estimates \lean{Profile366.arch_upper} and
+\lean{Spectral93.fee_sharp} give
+\[
+ M(a)\le\tfrac1{12}\log a+\tfrac12\log2+\tfrac12\log3+0.010,
+ \qquad \frac{\cA+c_0}{4/3}\le-0.64375.
+\]
+It follows that
+$\operatorname{exc}(a,n)\ge100\rho\log2-0.59375\log2-1.1\log3+0.63375$.
+This is strictly greater than $\frac32\cdot0.0514157$ by
+\lean{Global366.bitTolerance_200}.
+\end{proof}
+
+The lower bound in this proof, multiplied by $2/3$, is approximately
+$0.05141576234$. We round down to $0.0514157$ to retain strictness.
+The last digits reflect the estimates and the chosen search region.
+
+\begin{proposition}[Direct upper bound]\label{prop:upper}
+Assume the stable comparison of Definition~\ref{hyp:S} with tolerance $\delta\ge0$. If $n$ is powerful,
+$a=n+1$ is cube-full and $a\ge36$, then
+$\operatorname{exc}(a,n)\le\tfrac32\delta$.
+\end{proposition}
+\begin{proof}[Proof outline]
+Fix a mark $P_U$ and use its displayed representative $\lambda_U$.
+Write $h_\infty(\lambda_U)$ and $h_{\mathrm{fin}}(\lambda_U)$ for the
+two parts of its height. The local calculation in
+\lean{Global366.local_list} and \lean{Global366.cover_prices} gives
+tests at $p\in S$ whose sum
+$N_U=\sum_{p\in S}\sum_{v\mid p} n_v(D_v^0-w_vh(\alpha_v))$
+satisfies, on averaging over the 24 marks,
+\[
+ \frac{1}{24}\sum_U\bigl(N_U-\tfrac43 h_{\mathrm{fin}}(\lambda_U)\bigr)
+ \ge \tfrac23\sum_{p\in S}s_p\log p .
+\]
+The local estimates are for the list of roots. No individual root has
+to attain the average. At the remaining primes the cover gives unit
+content and tests with zero weight and $D_v^0\ge0$.
+Complete each family using these tests. A stable completion satisfies
+\eqref{eq:S} by hypothesis. For an unstable completion the checked
+inequality \lean{Global366.unstable_estimate} gives the bound with
+zero tolerance. Restoring the scalar contacts in either case gives
+\[
+ N_U\le \tfrac43 h(P_U)+(\cA+c_0)/2+\delta .
+\]
+The archimedean mean of $h_\infty(\lambda_U)$ is $M(a)/2$, since
+$\|\lambda_U\|^2=\sqrt3(1+|U|^2)$ and each $w=U^6$ has six lifts.
+Averaging the last bound cancels the finite heights. Multiplication by
+$3/2$ gives the asserted estimate.
+\end{proof}
+
+\subsection{Conclusion}
+Hypothesis~\ref{hyp:F} forces $W(a)>2^{200}$ for any solution.
+The identity $a^{16}=W(a)^5(x^2y)^9$ then implies $a>2^{60}$.
+The two propositions give incompatible bounds whenever the stable
+comparison holds with some tolerance $\delta\le0.0514157$. This is the
+deduction of the first version of this paper
+(\lean{Global366.SlotEnergy.direct_of_le}).
+
+\subsection{The form used for Theorem~\ref{thm:main}}\label{sub:box}
+Theorem~\ref{thm:comparison} does not give the stable comparison in
+general. It gives the comparison for the points and tests of this
+section only, and with a tolerance that grows slowly with $a$. The
+formal proof of Theorem~\ref{thm:main} is arranged accordingly
+(\lean{Global366.finish_direct}).
+\begin{enumerate}
+\item By Theorem~\ref{thm:bound} a solution has $a<2^{456}$. Then the
+set $S$ has at most $59$ primes, each below $2^{228}$
+(\lean{Global366.candidate_support}).
+\item Hypothesis~\ref{hyp:F} gives $W(a)>2^{200}$ and $a>2^{60}$
+(\lean{Weighted93.outside200}).
+\item For such $a$ and each root $U$, the local tests at the primes of
+$S$ may be restricted to a finite grid, and the largest total gain over
+the grid is at most the right-hand side of \eqref{eq:S} with tolerance
+\[
+ 0.051+t(a),\qquad t(a)=\max\bigl(0,\ 0.0102\,(\log a-100\log2)\bigr).
+\]
+This is the statement \lean{Global366.Comparison200}, and it is what
+Theorem~\ref{thm:comparison} proves from Hypothesis~\ref{hyp:C}.
+\item The arithmetic lower bound exceeds this tolerance, so the
+comparison of step~(3) fails for every solution with $a>2^{60}$ and
+$W(a)>2^{200}$ (\lean{Global366.violation200sharp},
+\lean{Global366.flex200}).
+\end{enumerate}
+Thus Theorem~\ref{thm:main}, unlike the deduction of the first version,
+uses Theorem~\ref{thm:bound}.
+
+\section{The finite verification}\label{sec:scan}
+
+\begin{hypothesis}[Finite search]\label{hyp:F}
+For all positive integers $x,y,z$ with $yz$ squarefree, $x^3y^4z^5>1$ and
+$x^6y^{11}z^{16}\le2^{200}$, the integer $x^3y^4z^5-1$ is not powerful.
+\end{hypothesis}
+
+The domain consists of $21{,}526{,}908{,}667$ triples in $350{,}481$ rows indexed by
+$(y,z)$, with $x\le10{,}822{,}639{,}409$ and $a=x^3y^4z^5\le2^{100}$. For a fixed row put
+$k=y^4z^5$. A candidate is rejected when some prime $p\le L$ divides $kx^3-1$ exactly once,
+where $(L+1)^5$ exceeds $kx^3-1$. The sieve uses the roots of $kx^3\equiv1$
+modulo $p$ and $p^2$. For a survivor, the part of $kx^3-1$ free of primes up to $L$ has at
+most four prime factors counted with multiplicity. The allowed exponent
+patterns are empty, $(2)$, $(3)$, $(4)$ and $(2,2)$, precisely the
+squares and cubes in this range.
+
+Two earlier traversals shared row generation and modular root code.
+A third C++ implementation generated its own rows, solved the modular
+equations separately and counted each prime divisor once before
+subtracting its square-divisibility indicator. In this run
+$1{,}526{,}717{,}781$ candidates survived that sieve. All three programs
+reported zero powerful predecessors. The third implementation checked
+the endpoints of all $350{,}481$ rows by a second method and passed
+$31{,}749$ trial-factorization controls, including $29$ positives.
+A rerun of the third program with GCC on x86-64 Linux reproduced all
+the counters from the Apple Clang run on arm64, including zero hits.
+A separate count from the defining inequality reproduced the number
+of triples. This count checks the size of the domain only. The rerun
+uses the same search code.
+
+A fourth program was written separately, in C, from the statement of
+Hypothesis~\ref{hyp:F}. It examined the same $21{,}526{,}908{,}667$
+triples and found no powerful predecessor. For each row it sieves by
+the roots of $kx^3\equiv1$ modulo every prime $p\le L$ and their lifts
+modulo $p^2$. It checks each root and each lift by substitution and
+the number of roots against the cubic residue criterion, and it
+classifies the residues modulo $p^2$ directly for $p<50$. The
+$322{,}254$ rows with fewer than $100$ values of $x$ are done by
+trial division. The two methods agree on $296$ rows or pieces of rows
+of the domain. With the sign reversed the sieve finds $2^3+1$ and
+$23^3+1$, and no other powerful value of $x^3+1$ for
+$x\le3\cdot10^7$. For $120$ synthetic choices of coefficient and
+sign, both methods agree with complete factorizations on all inputs,
+including $50$ hits representing $38$ distinct integers. A rerun of
+this program with Apple Clang on arm64 reproduced every record.
+Hypothesis~\ref{hyp:F} remains explicit in Lean.
+
+\section{Verification status}\label{sec:status}
+
+\subsection*{What is proved}
+Theorems~\ref{thm:main}, \ref{thm:bound} and~\ref{thm:comparison} are
+proved in Lean~4.34.1 with a pinned Mathlib. The import closure of
+Theorem~\ref{thm:main} consists of $12{,}063$ modules: $4{,}398$ from
+Mathlib and seven other public libraries, $809$ from the Lean library
+of~\cite{OAIrepo}, unchanged, and $6{,}856$ of this project. The
+theorem depends on no axiom other than \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}.
+
+The sources of the closure are fixed by a manifest of SHA-256 sums,
+and three builds used them.
+\begin{enumerate}
+\item A clean build from source of all $12{,}063$ modules and of a
+check file restating the theorem, module by module in dependency
+order, under macOS on arm64. One compiler process aborted while
+reading a compiled file and passed on retry with unchanged source;
+the record is in the repository.
+\item A build in a fresh clone by the single command
+\texttt{lake build}, with no cache and no compiled files, under macOS
+on arm64. It ended with exit status zero after 11~h~8~min and built the
+same $12{,}064$ modules. The dependencies were resolved from local
+mirrors at the pinned revisions; a build that fetches them over the
+network has not been tested.
+\item \textbf{[In progress.]} An independent build under Linux on
+x86-64, on a second machine, with separately obtained copies of the
+external libraries. It is complete for all project modules through
+round~1492 ($6{,}111$ of $6{,}856$), which include the grouped price
+inequality, and a check file there confirms
+\lean{upward3Frame1492}. The last $745$ modules are being compiled.
+\end{enumerate}
+Builds~1 and~2 were run by the system that wrote the proofs. Their
+record was compared with the manifest and with the copies of the
+external libraries used for build~3, and agrees in every source hash.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration \\
+\midrule
+$k$-full & \lean{Nat.Full}\\
+Hypothesis~\ref{hyp:C} & \lean{Erdos366.Skeleton.Prime.Spectral96}\\
+Hypothesis~\ref{hyp:F} & \lean{Weighted93.Predecessors200}\\
+Theorem~\ref{thm:main} & \lean{Erdos366.Skeleton.Neutral.upward2Spectral1894}\\
+Theorem~\ref{thm:bound} & \lean{Consecutive366.original_bound}\\
+Theorem~\ref{thm:comparison} & \lean{Global366.Comparison200}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{What is not proved in Lean}
+Hypothesis~\ref{hyp:C} is an assumption of the formal theorem. The
+Chebotarev density theorem is not formalized here. Its derivation
+from~\cite{DKN} in Proposition~\ref{prop:cheb} is on paper. We checked
+the statement of~\cite[Corollary~1.4]{DKN} in the arXiv text; we did
+not audit its proof or its numerical tables, and we did not consult the
+1977 paper~\cite{LO} in the original. Hypothesis~\ref{hyp:F} rests on
+the four programs of Section~\ref{sec:scan}, which run outside Lean.
+Corollary~\ref{cor:cond} is therefore conditional in three respects:
+on the theorem of~\cite{DKN}, on Proposition~\ref{prop:cheb}, and on
+the search.
+
+\subsection*{Provenance}
+The proofs and this paper were created with two AI systems,
+GPT-6.3 Astra (OpenAI, used through Codex) and Claude Fable~5.2
+(Anthropic). Nathan Dae Hyun Nam chose the problem, directed the work
+and takes responsibility for this paper. Codex wrote the Lean
+development and the first three search programs, and wrote the
+derivation on which Proposition~\ref{prop:cheb} is based. Claude
+reviewed proofs against the sources at the level of their statements,
+carried out the independent build, wrote and ran the fourth search
+program, rechecked the derivation of Proposition~\ref{prop:cheb}, and
+wrote this manuscript. The method is that of~\cite{OAI}.
+
+Most of the Lean proofs have been read only by the program that wrote
+them, and their correctness rests on the Lean kernel. Human review is
+limited to the two checks by Brandon Yoonsu Nam described in
+Section~\ref{sec:hyp}. No person has checked
+Proposition~\ref{prop:cheb}, compared the Lean statement of
+Hypothesis~\ref{hyp:C} with the literature, or read the Lean proofs.
+
+\appendix
+\section{The local scores}\label{app:scores}
+
+This appendix specifies the real number in Propositions~\ref{prop:lower}
+and~\ref{prop:upper}. For the pairs under consideration,
+$m=\operatorname{ord}_p(a)$ is zero or at least three and
+$r=\operatorname{ord}_p(n)$ is zero or at least two. At most one is
+positive. All decimals in this appendix are exact rationals.
+
+In reciprocal frequency $s$ put
+$L_1(c,w,s)=\min(w/(2s),c-w/(2s))$ and
+$L_2(c,d,w,s)=\min(w/s,d,2c-w/s)$. Define
+\begin{align*}
+ I(c,d,w,F)&=\tfrac32\bigg(
+  \int_{1/5}^{4/15}L_1(c,w,s)\,ds+
+  \int_{4/15}^{4/5}L_2(c,d,w,s)\,ds\\
+ &\hspace{35mm}+\int_{4/5}^1L_1(c,w,s)\,ds-\tfrac w4\log F\bigg),\\
+ P(c,d,V)&=I(c,d,V_1,4/3)+I(c,d,V_2,12).
+\end{align*}
+For use below put $b(c)=c(0.41336,0.27745)$,
+$h=(0.72,0.47)$ and $j=(0.42,0.27745)$.
+
+\paragraph{Primes $p\ge5$.}
+When $m=0$ put $s_p=0$. Otherwise $s_p=P(m,m-1,V)/8$, where
+\[
+ V=\begin{cases}
+ b(m)&m\equiv0\pmod3,\\
+ (m/4)(1.69805,1.24854)&m\equiv1\pmod3,\\
+ (m/5)(2.14788,1.63204)&m\equiv2\pmod3.
+ \end{cases}
+\]
+
+\paragraph{The prime 2.}
+Let $B(w)=\tfrac38\max(0,\min(1,7/4-4w))$. The score is
+\[
+ s_2=\begin{cases}
+ -3/32&m=0,\\
+ 9/40&m=3,\\
+ P(3/2,1,b(3/2))/2&m=4,\\
+ \big(P(7/4,1/2,j)+B(j_1)+B(j_2)\big)/2&m=5,\\
+ P(2,1,h)/2&m=6,\\
+ \big(P(m-4,m-5,b(m-4))+3P(2,1,h)\big)/8&m\ge7.
+ \end{cases}
+\]
+
+\paragraph{The prime 3.}
+When $m=0$ put $s_3=-3/5$ for every allowed $r$.
+For $m\ge3$ write $c=m-3/2$ and use
+\[
+ V=\begin{cases}
+ (0.38,0.6451)&m=3,\\
+ (1.0046,b(7/2)_2)&m=4,\\
+ (b(c)_1,b(c+1)_2)&m\ge5 .
+ \end{cases}
+\]
+Then $8s_3=1+I(c,c-1,V_1,4/3)+I(c+1,c,V_2,12)-22/5$.
+
+\paragraph{Lower estimate.}
+With $\rho=0.7894/8-1/12$ the verified bound for each row is
+\[
+ s_p\ge\tfrac{m}{12}+\tfrac{\rho}{2}\big(2m+3(m\bmod3)\big)
+    -0.09375\,{\bf1}_{p=2}-0.60\,{\bf1}_{p=3}.
+\]
+The formal proof integrates the minima piecewise. The parameters in a
+fixed residue class scale linearly for $p\ge5$, and the second argument
+of $I$ can be decreased for a lower bound. The special rows use separate
+estimates at $2$ and $3$. Multiplying by $\log p$ and summing gives the
+first inequality of Proposition~\ref{prop:lower}.
+
+
+\begin{thebibliography}{10}
+
+\bibitem{Bloom}
+T.~F.~Bloom, \emph{Erd\H{o}s Problem \#366}, \url{https://www.erdosproblems.com/366}.
+
+\bibitem{Golomb}
+S.~W.~Golomb, \href{https://doi.org/10.1080/00029890.1970.11992598}{\emph{Powerful numbers}},
+Amer. Math. Monthly \textbf{77} (1970), 848--852.
+
+\bibitem{Guy}
+R.~K.~Guy, \emph{Unsolved Problems in Number Theory}, 3rd ed.,
+Springer, 2004, Problem B16.
+
+\bibitem{Gaps}
+\emph{Explicit gaps between cube-full and powerful integers},
+\href{https://hexagonmath.org/2612.02830v1}{Hexagon 2612.02830v1},
+December 16, 2026, Corollary 2.
+
+\bibitem{DeLise}
+T.~DeLise, \href{https://github.com/jefferythewind/erdos-problems/blob/080802e36c558c620a3083f520b1a899ea993f4e/papers/powerful-neighbours/PowerfulNeighbours.pdf}{\emph{Powerful Neighbours. Conditional results on Erd\H{o}s problems 366, 364 and 137}},
+research draft, version 3, December 15, 2026.
+
+\bibitem{DeLiseHex}
+T.~DeLise, \emph{A conditional negative answer to Erd\H{o}s problem 366},
+\href{https://hexagonmath.org/2612.03010v1}{Hexagon 2612.03010v1},
+December 17, 2026.
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language},
+in Automated Deduction -- CADE 28, Springer, 2021.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in Proceedings of CPP 2020,
+ACM, 2020.
+
+\bibitem{NamPowerful}
+B. Y. Nam, \emph{Powerful numbers: an investigation}, Hexagon preprint
+hexagon:2612.04647v1, 2026. \url{https://hexagonmath.org/2612.04647v1}
+
+\bibitem{OAI}
+OpenAI, \emph{Absolute spectral height inequalities on the projective line}, preprint,
+edition of December 14, 2026, in the repository~\cite{OAIrepo} at revision
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/build/main.tex}{\texttt{25d68c07}}.
+
+\bibitem{Repo}
+N.~D.~H.~Nam, \emph{erdos366-conditional}, Lean~4 sources for this paper,
+\url{https://github.com/NathanNam/erdos366-conditional}.
+
+\bibitem{OAIrepo}
+OpenAI, \emph{Mathematics manuscripts and Lean formalizations},
+\url{https://github.com/openai/math}. Lean sources used here are from revision
+\href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean}{\texttt{d8a83e95}}.
+
+\bibitem{DKN}
+S.~Das, H.~Kadiri and N.~Ng, \emph{An effective version of Chebotarev's density theorem},
+preprint, \href{https://arxiv.org/abs/2508.09480}{arXiv:2508.09480}, 2025.
+
+\bibitem{LO}
+J.~C.~Lagarias and A.~M.~Odlyzko, \emph{Effective versions of the Chebotarev density theorem},
+in Algebraic Number Fields: $L$-functions and Galois Properties (A.~Fr\"ohlich, ed.),
+Academic Press, 1977, 409--464.
+
+\bibitem{V1}
+N.~D.~H.~Nam and B.~Y.~Nam, \emph{An unconditional bound for Erd\H{o}s Problem 366 and a
+formal conditional deduction}, \href{https://hexagonmath.org/2612.09075v1}{Hexagon 2612.09075v1},
+December 26, 2026.
+
+\bibitem{Xeff}
+T.~Xeff, \emph{Erd\H{o}s 366}, manuscript, \url{https://theofilxeff.github.io/Erdos_366.pdf};
+announced at \url{https://www.erdosproblems.com/forum/thread/366}.
+
+\end{thebibliography}
+
+\end{document}

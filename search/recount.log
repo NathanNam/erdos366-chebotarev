@@ -1,0 +1,6 @@
+Verified exact endpoints and coverage of 350481 rows with 21526908668 triples.
+Maxima y, z, x, k 297353 5791 10822639409 7817885362159742078881
+Positive predecessors 21526908667
+Job counts in program order 351703 351079 350622
+Direct tests from job geometry in programs 1 and 2 4658299 4658299
+PASS. Domain and job counts only. No sieve or residual tests rerun.

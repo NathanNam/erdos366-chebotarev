@@ -1,0 +1,1388 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable,array,enumitem,caption}
+
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\setlength{\emergencystretch}{2em}
+\usepackage[margin=1.15in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}{Hypothesis}
+\renewcommand{\thehypothesis}{\Alph{hypothesis}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\raggedbottom
+
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\WQ}{W_{\Q}}
+\newcommand{\dR}{\,dR}
+
+\begin{document}
+\title[Erd\H{o}s Problem 366: the structure of the formal proof]{Erd\H{o}s Problem 366: a formal reduction to the\\
+Chebotarev density theorem and a finite computation.\\ The structure of the formal proof}
+\author{Nathan Dae Hyun Nam}
+\author{Brandon Yoonsu Nam}
+\thanks{Nathan Dae Hyun Nam: ORCID 0009-0009-7587-4080.}
+\date{January 1, 2027. Draft of the long companion to version 2; not submitted.}
+\hypersetup{pdftitle={Erdos Problem 366: a formal reduction to the Chebotarev density theorem and a finite computation},pdfauthor={Nathan Dae Hyun Nam, Brandon Yoonsu Nam}}
+\begin{abstract}
+Erd\H{o}s Problem~366 asks whether a powerful integer $n$ can have a
+cube-full successor. We prove in Lean that no such $n$ exists, assuming
+two explicit statements: an estimate for the distribution of primes in
+a fixed Galois number field, with the classical error term, and a
+finite search over $21{,}526{,}908{,}667$ triples. The estimate follows
+from the effective Chebotarev density theorem of Lagarias and
+Odlyzko in the explicit form of Das, Kadiri and Ng; this last step is
+an argument on paper. The first version of this paper assumed instead
+the absolute spectral height inequality stated in the
+preprint~\cite{OAI}. That assumption is removed: the part of the
+argument of~\cite{OAI} needed here is formalized. We also keep the
+bound $n+1<2^{456}$ for any solution, which uses no unproved
+statement. The method is that of~\cite{OAI}; the contribution here is
+the formalization and the specialization to this problem. The finite
+search is external to Lean. The proofs and the paper were created with
+the AI systems GPT-6.3 Astra and Claude Fable~5.2; see
+Section~\ref{sec:status}. This long version contains the text of the
+short paper and adds the architecture of the Lean development, the
+lists of formalized operations for the three central results, the
+register of tracked statements and the build record.
+\end{abstract}
+
+\maketitle
+\markboth{Erd\H{o}s Problem 366}{A formal reduction to the Chebotarev density theorem}
+\section{Introduction}
+
+A positive integer $n$ is \emph{$k$-full} if $p^k\mid n$ for every prime $p\mid n$. The
+$2$-full integers are called \emph{powerful} and the $3$-full integers \emph{cube-full}.
+Problem~366 in Bloom's collection~\cite{Bloom} asks whether a positive
+powerful integer can be immediately followed by a cube-full integer.
+The order matters. For example,
+$8=2^3$ and $12167=23^3$ have powerful successors
+$9=3^2$ and $12168=2^3\cdot3^2\cdot13^2$.
+Golomb~\cite{Golomb} recorded the second pair. Neither pair answers
+Problem~366. As Mahler observed~\cite{Bloom}, the Pell equation
+$x^2-8y^2=1$ produces infinitely many consecutive powerful integers
+$8y^2,x^2$. Guy~\cite[Problem B16]{Guy} discusses the related question
+of consecutive cube-full integers.
+Erd\H{o}s conjectured that there are no three consecutive powerful
+integers; see~\cite{NamPowerful} and the references there.
+
+\begin{theorem}\label{thm:main}
+Assume Hypothesis~\ref{hyp:C} (the prime estimate of
+Section~\ref{sec:cheb}) and Hypothesis~\ref{hyp:F} (the finite search
+of Section~\ref{sec:scan}). Then there is no positive powerful integer
+$n$ such that $n+1$ is cube-full.
+\end{theorem}
+
+\begin{theorem}\label{thm:bound}
+If $n$ is a positive powerful integer and $n+1$ is cube-full, then $n+1<2^{456}$.
+\end{theorem}
+
+Both theorems are proved in Lean~4~\cite{Lean4} with
+Mathlib~\cite{Mathlib}. Theorem~\ref{thm:bound} uses neither
+hypothesis. Theorem~\ref{thm:main} is the declaration
+\lean{Erdos366.Skeleton.Neutral.upward2Spectral1894}, and its two
+hypotheses appear in it as explicit premises.
+
+\begin{corollary}\label{cor:cond}
+Assume the effective Chebotarev density theorem in the form
+of~\cite[Corollary~1.4]{DKN} and Hypothesis~\ref{hyp:F}. Then no
+powerful integer is followed by a cube-full integer.
+\end{corollary}
+
+The corollary follows from Theorem~\ref{thm:main} and
+Proposition~\ref{prop:cheb}, which derives Hypothesis~\ref{hyp:C}
+from~\cite{DKN}. That derivation is on paper and has not been checked
+by a person; see Section~\ref{sec:status}.
+
+\subsection*{Relation to earlier work}
+Conditional negative answers were known. Corollary~2 of~\cite{Gaps}
+combines a conditional cutoff of $2^{84}$ with searches through
+$10^{31}$. DeLise~\cite{DeLise,DeLiseHex} obtains $2^{98.65}$
+conditionally for the cube-full term and formalizes a deduction in an
+abstract model. The first version of this paper~\cite{V1} proved in
+Lean that a stable comparison for one marked point of the projective
+line, with an additive tolerance of $0.0514157$, and the finite search
+imply the answer. All of these assume the absolute spectral height
+inequality of~\cite{OAI}, whose proof has not been formalized or
+refereed.
+
+The present version does not assume that inequality. The
+preprint~\cite{OAI} derives it from a grouped price inequality
+(its Theorem~5.1) and a calibration (its Theorem~7.4), using a
+Chebotarev estimate from the companion text. We formalize this
+derivation for the marked points that arise from a solution of
+Problem~366, and only for them. Section~\ref{sec:formal} lists what
+is formalized and how it differs from~\cite{OAI}. We do not claim a
+formal proof of the general inequality of~\cite{OAI}.
+
+A proof of the nonexistence has also been announced by
+Xeff~\cite{Xeff}. We have not verified that work and make no claim
+about its relation to the argument here.
+
+\section{The prime estimate}\label{sec:cheb}
+
+Let $F$ be a finite Galois extension of $\Q$ of degree $d>1$ with
+group $G$. For a rational prime $p$ unramified in $F$ and a prime
+$\mathfrak p\mid p$ of $F$ with residue degree $f_{\mathfrak p}$, let
+$\mathrm{Frob}_{\mathfrak p}\in G$ be the automorphism with
+$\mathrm{Frob}_{\mathfrak p}(z)\equiv z^p\pmod{\mathfrak p}$ for all integers $z$ of $F$.
+For a subset $S\subseteq G$ put
+\[
+ w_S(p)=\sum_{\substack{\mathfrak p\mid p\\ \mathrm{Frob}_{\mathfrak p}\in S}}\frac{f_{\mathfrak p}}{d}
+ \quad(p\text{ unramified}),\qquad w_S(p)=0\quad(p\text{ ramified}).
+\]
+
+\begin{hypothesis}[Prime estimate]\label{hyp:C}
+For every finite Galois extension $F/\Q$ of degree $d>1$ with no real
+embedding there are constants $c,C_1,C_2>0$ such that, for $S=G$ and
+for every one-element set $S=\{\sigma\}\subseteq G$,
+\begin{align}
+ \Bigl|\sum_{p\le x}w_S(p)\log p-\frac{|S|}{d}\,x\Bigr|
+   &\le C_1\,x\,e^{-c\sqrt{\log x}}\qquad\text{for all real }x\ge2,\label{eq:C1}\\
+ \Bigl|\sum_{p\in J}w_S(p)\frac{\log p}{p}-\frac{|S|}{d}\int_J\frac{dt}{t}\Bigr|
+   &\le C_2\,e^{-c\sqrt{\log\inf J}}\label{eq:C2}
+\end{align}
+for every bounded interval $J\subset[2,\infty)$, with either kind of endpoint.
+\end{hypothesis}
+
+In Lean this is \lean{Erdos366.Skeleton.Prime.Spectral96}. The
+constants may depend on $F$, and no uniformity in $F$ is required. It
+is the statement called Lemma~9.6 in the companion text of~\cite{OAI},
+restricted to the fields and subsets used here.
+
+\begin{proposition}\label{prop:cheb}
+Hypothesis~\ref{hyp:C} follows from~\cite[Corollary~1.4]{DKN}.
+\end{proposition}
+
+The result of~\cite{DKN} refines the theorem of Lagarias and
+Odlyzko~\cite[Theorem~9.2]{LO}. For a conjugacy class $C$ of $G$ put
+$\delta_C=|C|/d$ and let $\psi_C(x)$ be the sum of $\log p$ over pairs
+$(p,m)$ with $p$ unramified, $m\ge1$, $p^m\le x$ and the class of
+$\mathrm{Frob}_p^{\,m}$ equal to $C$. Let $D$ be the absolute
+discriminant of $F$. Corollary~1.4 of~\cite{DKN} states that, for
+$\log x\ge729\,d(\log D)^2$,
+\begin{equation}\label{eq:DKN}
+ \frac{|\psi_C(x)-\delta_Cx|}{\delta_Cx}\le\frac{x^{\beta_0-1}}{\beta_0}+175\,e^{-0.23\sqrt{\log x/d}},
+\end{equation}
+where the first term is present only if the Dedekind zeta function of
+$F$ has an exceptional real zero $\beta_0$, and then $0<\beta_0<1$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:cheb}]
+Put $a=0.23/\sqrt d$, $X=\exp(729\,d(\log D)^2)$ and $t=\sqrt{\log x}$.
+
+\emph{The exceptional zero.} Since
+$-(1-\beta_0)t^2+at\le a^2/(4(1-\beta_0))$, we have
+$x^{\beta_0-1}/\beta_0\le Be^{-at}$ with
+$B=\beta_0^{-1}\exp(a^2/(4(1-\beta_0)))$. The constant $B$ depends on $F$.
+
+\emph{Prime powers.} Let $\theta_C(x)$ be the part of $\psi_C(x)$ with
+$m=1$. Then $0\le\psi_C(x)-\theta_C(x)\le\sqrt x\log x\le(4/e)e^{a^2}xe^{-at}$.
+
+\emph{Small $x$.} For $2\le x<X$ we have $0\le\theta_C(x)\le x\log x$,
+hence $|\theta_C(x)-\delta_Cx|\le(1+\log X)e^{a\sqrt{\log X}}\,xe^{-a\sqrt{\log x}}$.
+Together with \eqref{eq:DKN} this gives, for all real $x\ge2$ and all
+$C$,
+\begin{equation}\label{eq:theta}
+ |\theta_C(x)-\delta_Cx|\le M\,xe^{-a\sqrt{\log x}},\qquad
+ M=175+B+\tfrac4ee^{a^2}+(1+\log X)e^{a\sqrt{\log X}}.
+\end{equation}
+
+\emph{Single elements.} Let $p$ be unramified with Frobenius class
+$C_p$. The $g$ primes above $p$ have the same residue degree $f$, with
+$gf=d$, and their Frobenius elements run over $C_p$, each occurring
+$g/|C_p|$ times. Hence $w_S(p)=|S\cap C_p|/|C_p|$ and
+\[
+ \sum_{p\le x}w_S(p)\log p=\sum_C\frac{|S\cap C|}{|C|}\,\theta_C(x),\qquad
+ \sum_C\frac{|S\cap C|}{|C|}\,\delta_C=\frac{|S|}{d}.
+\]
+There are at most $d$ classes, so \eqref{eq:theta} gives \eqref{eq:C1}
+with $C_1=dM$ and exponent $a$. If~\cite{DKN} uses the inverse
+Frobenius, apply \eqref{eq:theta} to $C^{-1}$, a class of the same size.
+
+\emph{Intervals.} Write $\mu=|S|/d$ and $R(t)=\sum_{p\le t}w_S(p)\log p-\mu t$.
+For $2\le u\le v$, partial summation gives
+\[
+ \sum_{u<p\le v}w_S(p)\frac{\log p}{p}-\mu\log\frac vu
+ =\frac{R(v)}v-\frac{R(u)}u+\int_u^v\frac{R(t)}{t^2}\,dt .
+\]
+With $s=\sqrt{\log u}$ the right-hand side is at most
+$2C_1e^{-as}+2C_1a^{-2}(1+as)e^{-as}\le(2C_1+4C_1a^{-2})e^{-as/2}$. An
+endpoint of $J$ contributes at most one further term
+$w_S(p)\log p/p$, which is bounded by a constant multiple of
+$e^{-as/2}$. This gives \eqref{eq:C2} with $c=a/2$, and \eqref{eq:C1}
+holds with the same $c$.
+\end{proof}
+
+The constants produced by this proof are not explicit in any useful
+sense, because of $B$. Hypothesis~\ref{hyp:C} requires only their
+existence.
+
+\section{The comparison}\label{sec:hyp}
+
+This section recalls the comparison of the first version. It is stated
+for a general point, but Theorem~\ref{thm:comparison} below concerns
+only the points of Section~\ref{sec:reduction}.
+
+\subsection{Heights and the order profile}
+Let $E/\Q$ be a finite Galois extension of degree $e$ with no real embedding. For a finite
+place $v\mid p$ of $E$ write $n_v=[E_v:\Q_p]/e$ and normalize $|p|_v=p^{-1}$, so that
+$\sum_{v\mid p}n_v=1$. On $\C^2$ use the \emph{hexagonal norm}
+\[
+ \|(x,y)\|^2=\frac{|x|^2+|y|^2+|x+y|^2}{\sqrt3},
+\]
+whose Gram matrix has determinant one. For $P=(x:y)\in\PP^1(E)$ put
+\[
+ h(P)=\frac1e\sum_{\tau:E\hookrightarrow\C}\log\|(\tau x,\tau y)\|
+      +\sum_v n_v\log\max\{|x|_v,|y|_v\}.
+\]
+The point is \emph{nonrational} if $y\ne0$ and $x/y\notin\Q$.
+
+Write $f$ for the fixed step function on $(0,\infty)$ given by
+\[
+ f={\bf1}_{[1,5)}+{\bf1}_{[5/4,15/4)} .
+\]
+For $dR(u)=du/u^2$ and $dB(u)=du/u$, write $R(g)=\int g\dR$ and
+$B(g)=\int g\,dB$. Then $R(f)=4/3$ and $B(f)=\log 15$.
+We reserve $a$ for the integer $n+1$.
+
+\subsection{Local data}
+At each finite place $v\mid p$ fix the two rows $\alpha_v,\beta_v$ of a matrix in
+$\mathrm{SL}_2(\Z)$ and a real weight $w_v\ge0$, with $w_v=0$ for all but finitely many $v$.
+We require $P=[\alpha_v+s_v\beta_v]$ with $|s_v|_v\le1$. Such a basis exists at every place.
+The \emph{flag height} is $h(\alpha_v)=\log\|\alpha_v\|$.
+
+\begin{definition}[Local gain, following {\cite[Section~2.1]{OAI}}]\label{def:gain}
+For each $v\mid p$ use the embedding $E\hookrightarrow\C_p$ fixed by
+\lean{Global366.atPlace}. Write $\nu=-\log|\cdot|_v$, so $\nu(p)=\log p$.
+Let $A=W(\mathcal O_{\C_p^\flat})$ be the Witt ring of the tilt, with
+Frobenius $\varphi$, Fontaine evaluation $\theta$, $\theta_s=\theta\varphi^s$
+and $\ker\theta_s=\xi_s A$. At base frequency $1\le u<p$, the active
+slots are the integers $s$ with $a_s=f(p^s u)>0$.
+For $x\in(\log p)\Q$ let $T_x$ be a Teichm\"uller bracket of valuation $x$
+for $x\ge0$, using $T_{-x}^{-1}$ for $x<0$. Thus $\nu(\theta_s T_x)=p^s x$.
+First suppose $u w_v/2\in(\log p)\Q$. Start from the columns
+$Y\in\operatorname{Frac}(A)^2$ satisfying
+\[
+ \alpha_vY\in T_{uw_v/2}A,\qquad \beta_vY\in T_{-uw_v/2}A .
+\]
+At slot $s$ take a local representative $\lambda_{v,s}$ of $P$ with
+minimum coordinate valuation zero. Use its algebraic lift over $\Q_p$
+with the prescribed evaluation in $A[1/p]/(\xi_s^{a_s})$.
+Read the layers $j=0,\ldots,a_s-1$ in increasing order at each slot.
+On the kernel of earlier readings, the map at $(s,j)$ sends $Y$ to
+$\theta_s(\lambda_{v,s}Y/\xi_s^j)$. Its pivot $m_{s,j}(u)$ is the least
+valuation of a nonzero output. For each reading order extend the pivots
+to real shifts by continuity. Define
+\[
+ D_v^0=\int_{[1,p)}\sum_s p^{-s}\sum_{0\le j<a_s}m_{s,j}(u)\dR(u),\qquad
+ G_v=D_v^0-\tfrac12C_p^0,
+\]
+with the scalar contacts
+$C_2^0=\tfrac{11}{12}\log2$, $C_3^0=\tfrac4{15}\log3$ and $C_p^0=0$ for $p\ge5$.
+\end{definition}
+
+In this profile $s$ is active exactly when $s\ge0$ and $p^s u<5$.
+At $p=2$ slot 2 ends at $u=5/4$, and at $p=3$ slot 1 ends at $u=5/3$.
+For $p\ge5$ only slot 0 is possible, and there is no active slot for $5\le u<p$.
+The contact for an order function $g$ is
+\[
+ C_p^0(g)=(\log p)\sum_{k\ge1}\int_0^\infty g(z)g(z/p^k)\dR(z),
+ \qquad C_p^0=C_p^0(f).
+\]
+The development proves independence of the interleaving for the pivot
+sums it uses. In Lean the test parameter is $w_v/\log p$, while
+\lean{Global366.D} returns $D_v^0/\log p$. The local charge subtracts
+$w_vh(\alpha_v)$ in logarithmic units.
+
+\subsection{Stability and the archimedean constants}
+Give the line $[\alpha_v]$ the mass $n_vw_v$ for each $v$, and distribute the mass
+$R(f)=4/3$ equally among the Galois conjugates of $P$. The data are \emph{stable} if the total
+mass on every line of $\PP^1(E)$ is at most
+$\tfrac12\bigl(\sum_vn_vw_v+\tfrac43\bigr)$.
+
+Let $C_P(f)$ and $D_P(f)$ be the quadratic forms of \cite[Section~2.1]{OAI} for a constant
+mark, with the reflection sign $+1$, which \cite{OAI} permits. With
+$\Gamma_0=\gamma+\log2\pi$ and $F(t)=t\log t$, and writing the three positive intervals of constancy
+of $f$ in the variable $1/u$ as $[l_I,h_I]$ with values $f_I$,
+\begin{align*}
+ C_P(f)&=\tfrac12\sum_If_I^2\bigl(F(h_I)-F(l_I)-F(h_I-l_I)-\Gamma_0(h_I-l_I)\bigr)
+        -\tfrac12\sum_{\{I,J\}}f_If_J\iint_{I\times J}\frac{ds\,ds'}{|s-s'|},\\
+ D_P(f)&=\tfrac14\sum_{I,J}f_If_J\iint_{I\times J}\frac{ds\,ds'}{s+s'}.
+\end{align*}
+The first sum over pairs counts each unordered pair of distinct intervals
+once. The reflection integral uses all ordered pairs, including the diagonal.
+Numerically $C_P(f)\approx-2.203592$ and $D_P(f)\approx0.416780$.
+Put $\cA=C_P(f)+D_P(f)$.
+
+\begin{definition}[Stable comparison with tolerance $\delta$]\label{hyp:S}
+The \emph{stable comparison with tolerance $\delta$} is the following
+statement. For every finite Galois extension $E/\Q$ with no real embedding, every nonrational
+$P\in\PP^1(E)$ and all stable local data as above, the series below converges and
+\begin{equation}\label{eq:S}
+ \sum_p\sum_{v\mid p}n_v\bigl(G_v-w_vh(\alpha_v)\bigr)\ \le\ \tfrac43\,h(P)+\tfrac12\cA+\delta .
+\end{equation}
+\end{definition}
+
+The series has finite support in the formal model. For a fixed nonrational
+point, the zero-weight gains vanish outside a finite exceptional set.
+The lower cutoff on the formal flag cost is inactive because the hexagonal
+norm of a primitive integral row exceeds one and $B(f)>0$.
+
+The inequality \eqref{eq:S} with $\delta=0$ is a specialization
+of~\cite[Theorem~2.1]{OAI}; see~\cite[Proposition~2.2]{V1} for the
+comparison of definitions. Brandon Yoonsu Nam checked two parts of
+that comparison by hand: that the order function $f$ is admissible with
+$R(f)=4/3$ and $B(f)=\log15$, and that the stability condition used
+here agrees with that of~\cite{OAI} for $f$ and a constant mark. These
+definitions are unchanged in the present version. The comparison with
+the preprint is no longer a step of the proof, since the theorem
+of~\cite{OAI} is no longer assumed.
+
+\begin{theorem}\label{thm:comparison}
+Assume Hypothesis~\ref{hyp:C}. Then the comparison \eqref{eq:S} holds,
+with tolerance $0.051+t(a)$, for the points and local tests of
+Section~\ref{sub:box}. Precisely, \lean{Global366.Comparison200} holds.
+\end{theorem}
+
+The stable comparison of Definition~\ref{hyp:S} is not proved in
+general, for any tolerance.
+
+\section{What is formalized}\label{sec:formal}
+
+Theorem~\ref{thm:comparison} is obtained by formalizing, for the
+objects of this application, the chain of results by which~\cite{OAI}
+derives its inequality. Table~\ref{tab:chain} lists the main steps.
+Numbers refer to~\cite{OAI}, edition of December~14, 2026, and to its
+companion texts.
+
+\begin{table}[ht]
+\caption{The formalized chain}\label{tab:chain}
+\small\begin{tabular}{@{}lll@{}}
+\toprule
+Result of~\cite{OAI} & Content & Lean declaration\\
+\midrule
+Lemmas 5.5, 5.6 & cascade estimates & \lean{proof55}, \lean{proveSource56}\\
+Proposition 5.4 & product formula for cascades & \lean{proof54}\\
+Corollary 5.10 & matrix rule & \lean{proof510}\\
+Theorem 5.1 & grouped price inequality & \lean{proof51}\\
+\quad for the calibration tests & & \lean{grouped1492}\\
+Propositions 7.19--7.21 & selection and frames & \lean{framed1804Split}\\
+Theorem 7.4 & calibration & \lean{calibrationPlan1496}, \lean{select1492}\\
+Lemma 9.6 (companion) & Chebotarev estimate & assumed: Hypothesis~\ref{hyp:C}\\
+\quad use for split primes & & \lean{windows1878}\\
+\quad use for the stage estimate & & \lean{oldStages_of_density}\\
+Comparison & Theorem~\ref{thm:comparison} & \lean{comparison380}\\
+Conclusion & Theorem~\ref{thm:main} & \lean{upward2Spectral1894}\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize All names are in the namespace \lean{Erdos366.Skeleton.Neutral}.}
+\end{table}
+
+Three points need to be stated plainly.
+
+\emph{Scope.} The Lean statements are specializations. They concern
+the price systems, tests and plans constructed for this application,
+and they are not the general statements of~\cite{OAI}. Of the $119$
+statements of~\cite{OAI} and its companions that the development
+tracks, $72$ have a Lean proof in this restricted sense somewhere in
+the development. Theorem~\ref{thm:main} does not use all of them, and
+it uses none of the other $47$.
+
+\emph{One deviation.} In its construction of frames,~\cite{OAI} uses
+primes that split completely and whose prime factors are principal.
+It obtains them from the Chebotarev estimate applied to the Hilbert
+class field. The formal proof uses primes that split completely, with
+no condition of principality, and a modified construction. This is why
+Hypothesis~\ref{hyp:C} concerns the field $F$ itself and no class field
+theory is assumed. A second formal theorem follows~\cite{OAI} more
+closely and assumes principal primes in short intervals; it is not
+used here.
+
+\emph{Meaning of the statements.} Lean certifies that the proofs are
+correct for the statements as written. That those statements express
+Theorem~\ref{thm:main} depends on a short list of definitions:
+\lean{Nat.Full}, \lean{Erdos366Paper.NoSolution},
+\lean{Weighted93.Predecessors200} and
+\lean{Erdos366.Skeleton.Prime.Spectral96} with the four definitions it
+unfolds to. These are reproduced with commentary in the repository.
+
+
+\section{Architecture of the development}\label{sec:arch}
+
+The import closure of Theorem~\ref{thm:main} has three layers of
+project code, above Mathlib and the Lean library of~\cite{OAIrepo}.
+
+\subsection{Layer 1: the reduction}
+The modules without a round number ($3{,}670$ of them) contain the
+reduction of Section~\ref{sec:reduction}, the local scores of
+Appendix~\ref{app:scores}, the unconditional bound, and the formal
+objects in which the argument of~\cite{OAI} is expressed: tests,
+windows, price systems, plans and calibrations. The end points are
+\lean{Consecutive366.original_bound} (Theorem~\ref{thm:bound}),
+\lean{Global366.finish_direct} (comparison and search imply the
+theorem) and the wrappers in \lean{Erdos366Paper}. This layer was
+complete at the time of the first version.
+
+\subsection{Layer 2: the skeleton}
+The modules of rounds 139--198 state the results
+of~\cite{OAI} and its companions as Lean propositions (the
+\emph{register}, Table~\ref{tab:register}) and prove that seventeen of
+them imply the comparison. The first complete statement is
+\lean{Erdos366.Skeleton.Neutral.upward}: from the inputs
+\begin{center}
+\begin{tabular}{@{}rl@{\qquad}rl@{}}
+1 & \lean{calibration74} & 10 & \lean{EachStage Price}\\
+2 & \lean{neutral88} & 11 & \lean{EachStage Fee}\\
+3 & \lean{calls89} & 12 & \lean{StageExistence}\\
+4 & \lean{EachStage determinantSum} & 13 & \lean{Quotients}\\
+5 & \lean{EachStage Prior} & 14 & \lean{Centered}\\
+6 & \lean{EachStage Exchange} & 15 & \lean{Packets}\\
+7 & \lean{EachStage Cold} & 16 & \lean{LocalTransport}\\
+8 & \lean{EachStage ZeroChange} & 17 & \lean{Erdos366Paper.HypothesisB}\\
+9 & \lean{EachStage Old} & &\\
+\end{tabular}
+\end{center}
+it derives the stable comparison with tolerance $0.051$ and the
+conclusion of Theorem~\ref{thm:main}. Inputs 3--8 and 10--16 were
+then proved, which left inputs 1, 2, 9 and 17
+(\lean{upward4}).
+
+\subsection{Layer 3: the remaining inputs}
+The modules from \lean{SK199} to \lean{SK1894} remove inputs 1, 2
+and 9.
+
+\emph{Input 2.} The neutral substitution (Lemma~8.8 of~\cite{OAI}) is
+needed in full only for the general stable comparison. For the
+comparison of Theorem~\ref{thm:comparison} it is replaced by a
+statement about short rows and marked scalars, which is proved
+(\lean{upward3Compact} in \lean{SK380End}, with hypotheses
+\lean{selected74}, \lean{EachStage Old} and the search). The general
+stable comparison of Definition~\ref{hyp:S} would still require
+input 2, and is not proved.
+
+\emph{Input 1.} The hypothesis \lean{selected74} is the calibration
+(Theorem~7.4 of~\cite{OAI}) for one selected sequence of plans. It
+asks for a price system, a sequence of plans, common geometric
+conditions, the grouped price inequality for the calibration tests,
+and two cost tests. The grouped price inequality is
+Theorem~5.1 of~\cite{OAI}; its proof occupies rounds 655--1492 and is
+described in Section~\ref{sec:price}. The rest of the calibration
+follows from Proposition~7.21 of~\cite{OAI}
+(\lean{calibrationPlan1496}), and Proposition~7.21 is proved from a
+supply of split primes (\lean{framed1804Split}), which follows from
+Hypothesis~\ref{hyp:C} (\lean{windows1878}). This is described in
+Section~\ref{sec:cal}.
+
+\emph{Input 9.} The stage estimate \lean{EachStage Old} follows from
+Hypothesis~\ref{hyp:C} (\lean{oldStages_of_density} in
+\lean{SK162End}).
+
+\emph{Input 17} is Hypothesis~\ref{hyp:F} and remains a premise.
+
+\subsection{The final deduction}
+The last module, \lean{SK1894End}, contains three short theorems:
+\begin{align*}
+&\text{\lean{remainingSplit1894}}: &&\text{\lean{SplitIntervals1876}}\ \Rightarrow\ \text{\lean{remaining1492}},\\
+&\text{\lean{remainingSpectral1894}}: &&\text{\lean{Spectral96}}\ \Rightarrow\ \text{\lean{remaining1492}},\\
+&\text{\lean{upward2Spectral1894}}: &&\text{\lean{Spectral96}}\ \Rightarrow\ \text{\lean{HypothesisB}}\ \Rightarrow\ \text{\lean{NoSolution}}.
+\end{align*}
+The third applies \lean{upward3Frame1492} to
+\lean{remainingSpectral1894} and \lean{oldStages_of_density}. A
+separate theorem of the development, \lean{upward3Principal1884}
+(round~1884, outside the closure of Theorem~\ref{thm:main}), assumes principal
+primes in short intervals in place of Hypothesis~\ref{hyp:C} for the
+frames; it follows~\cite{OAI} more closely and is not used.
+
+\section{The grouped price inequality}\label{sec:price}
+
+Section~5 of~\cite{OAI} proves its Theorem~5.1 from
+Proposition~5.4 (a product formula for cascades, which uses Lemmas~5.5
+and~5.6 for the original and the perturbed cascade), Corollary~5.10
+(the matrix rule, which applies Proposition~5.4 to a family of
+dilations) and the spacing inequality of Lemma~5.13. The Lean
+statements of Proposition~5.4, Lemmas~5.5 and~5.6 and Corollary~5.10
+were written before their proofs were attempted
+(\lean{spectral54}, \lean{spectral55}, \lean{sourcePerturbation56},
+\lean{spectral510}, all in the modules of round~1162), and the proofs
+\lean{proof54}, \lean{proof55}, \lean{proveSource56} and
+\lean{proof510} have exactly these statements. The statement
+\lean{spectral51} of Theorem~5.1 was written in round~1491 in terms of
+the earlier ones.
+
+Tables~\ref{tab:s54}, \ref{tab:s510} and~\ref{tab:s51} list the
+operations into which the three proofs were divided, with the line
+numbers of the source of~\cite{OAI} and the Lean declarations that
+carry out each operation. The division and the descriptions were
+produced by the system that wrote the proofs. They are a guide to the
+development and have not been checked against~\cite{OAI} by a person.
+A declaration marked ``(def.)'' is a definition. A dagger marks a
+declaration of the private development that is not in the import
+closure of Theorem~\ref{thm:main}, and therefore not in the
+repository; such a declaration is related to the operation but is not
+used by the final proof.
+
+The theorem \lean{proof51} holds for every test, every family of
+groups of conjugate signals and every multiplicatively invariant
+mean, for the price system constructed in the development. It gives
+the bound with the infimum over the two auxiliary parameters, the
+bound with the explicit price
+$\log\bigl(1+Y^2+c\,(N-1)\sqrt{1+Y^2}\bigr)$, and any choice between
+them group by group. The application to the calibration,
+\lean{grouped1492}, shows that the statement \lean{groupedAt175},
+fixed at round~175, holds for every price system of the constructed
+kind (\lean{frame1492}) and every plan with separated current rows.
+It has three parts: the calibration test is written as a family of
+groups (\lean{one1492}); the two cost functions agree with those of
+\lean{spectral51} for one and the same system (\lean{prices1492}); and
+the total charge equals the normalized fee of the calibration
+(\lean{billing1492}).
+
+{\footnotesize\begin{longtable}{@{}r p{0.13\textwidth} p{0.47\textwidth} p{0.28\textwidth}@{}}
+\caption{The operations in the proof of Proposition 5.4 of \cite{OAI}}\label{tab:s54}\\
+\toprule
+No. & Lines & Operation & Lean declarations\\
+\midrule
+\endfirsthead
+\toprule
+No. & Lines & Operation & Lean declarations\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & 4669--76 & Apply the empirical comparison before dilation averaging. Empty windows give equality. In the nonempty case the actual installed arrays satisfy the charged inequality. Removing charges and taking limits are separate steps. & {\raggedright \lean{finite1171}, \lean{fixedPrice1283}, \lean{split1284}, \lean{empty1284}, \lean{full1291}, \lean{comparisonGrid1299}, \lean{together1300}\par}\\
+2 & 4677--87 & Convert the small penalty and the second state's mass into the required suppression, with the deformation switched off. Use separate rates for unequal incoming masses. & {\raggedright \lean{headRate1170}, \lean{cascadeRate1170}, \lean{ordinaryRate1170}, \lean{states1176}\par}\\
+3 & 4688--92 & Omit the first-state penalties, bound the amplified drop and eliminate the auxiliary penalty size on the zoom. The explicit error remains. & {\raggedright \lean{penaltyCharge1173}, \lean{finite1171}, \lean{penalty1297}, \lean{together1300}, \lean{arch1304}, \lean{remove1305}, \lean{absorb1306}, \lean{joint1306}\par}\\
+4 & 4694--98 & Cover the simulation place and finite support with one prime alphabet. Choose Galois fields with both sets of compatible roots at each grid size. & {\raggedright \lean{roots1160}, \lean{installed1173}, \lean{covers1292}, \lean{field1292}, \lean{prescribed1295}\par}\\
+5 & 4698--705 & Splice the masked group readings into the independent test bodies. Separate the seed cost from the original reading. & {\raggedright \lean{splice1179}, \lean{realize1180}, \lean{page1181}\par}\\
+6 & 4705--06 & Preserve the uniform marginal on the original assignments. & {\raggedright \lean{uniform1182}\par}\\
+7 & 4706--07 & Translate the pages, preserve the original taps and recover each projected input at its own level. & {\raggedright \lean{choose1190}, \lean{extends1190}, \lean{sheetAt1254}, \lean{assigned1254}\par}\\
+8 & 4706--07 & Identify both original and deformed cascade sums on the physical sample. In the original sum the prefix products give the diagonal recursion, with the last noise retained. The projection works at both price scales. & {\raggedright \lean{box1189}, \lean{lift1189} (def.), \lean{pack1192}, \lean{separates1277}, \lean{cascade1277}, \lean{liftData1285}, \lean{reverse1285}, \lean{allIntegral1296}, \lean{comparisonGrid1299}, \lean{box1315}, \lean{reading1316}, \lean{split1322}, \lean{diagonal1323}, \lean{recover1324}, \lean{match1325}, \lean{whole1326}\par}\\
+9 & 4709--24 & Construct an ordinary power sensor with independent piece and terminal noises. Identify its integral coefficient evaluations in each mode. & {\raggedright \lean{physicalM1177}, \lean{physicalR1177}, \lean{hardware1218}, \lean{factor1223}, \lean{ordinary1251}\par}\\
+10 & 4720--24 & Evaluate the three-term ordinary signal on the full product with cascade noises. The product split, moment, cardinality and ordinary norm all hold on this same space. The no-window case has a direct proof. & {\raggedright \lean{powers1266}, \lean{positions1267}, \lean{uniform1267}, \lean{sum1268}, \lean{active1268}, \lean{moment1269}, \lean{value1270}, \lean{size1281}, \lean{arch1282}, \lean{empty1284}, \lean{signal1290}\par}\\
+11 & 4727--34 & Set the mode M radius and moment parameters on a full sector. & {\raggedright \lean{active1178}, \lean{rms1178}, \lean{priceM1178}\par}\\
+12 & 4736--41 & Clear denominators with support in the prescribed finite set, leaving the original reading unchanged. & {\raggedright \lean{normalized1169}, \lean{prepare1169}, \lean{clear1178}\par}\\
+13 & 4741--47 & Compute the mode R radii and the resulting ordinary correction. & {\raggedright \lean{passive1178}, \lean{priceR1178}\par}\\
+14 & 4748--53 & Choose one small positive $\delta$ avoiding all R ties and one exterior height uniformly valid as $\delta$ decreases, including every shifted comparison and both scales. & {\raggedright \lean{avoid1259}, \lean{clearing1259}, \lean{exterior1260}\par}\\
+15 & 4756--70 & Use the separate mode M and cascade charges on the shared array, leaving R free. The installed Gauss trial includes integral coefficients, a unit entry and a separating view. Removing the charges restores the clean weights. & {\raggedright \lean{integral1183}, \lean{actual1183}, \lean{installed1173}, \lean{jointInstall1278}, \lean{rows1296}, \lean{allIntegral1296}, \lean{separated1296}, \lean{trial1297} (def.), \lean{cancel1298}, \lean{together1300}\par}\\
+16 & 4772--76 & Choose compatible cascade programs, approximants and a common deformation parameter before the large scale. Respect conjugation at infinity. & {\raggedright \lean{oriented1187}, \lean{programs1187}\par}\\
+17 & 4777--83 & Fix rates, norm accuracy and a common deformation threshold before the large scale. Choose the root fields and arrays afterwards. Both bounds hold along the same zoom before taking the later limits. & {\raggedright \lean{finite1171}, \lean{programs1187}, \lean{states1264}, \lean{common1281}, \lean{bound1285}, \lean{penalty1297}, \lean{comparisonGrid1299}, \lean{together1300}\par}\\
+18 & 4785--97 & Compute the two state shifts and radii with output penalties in the first state and cleared penalties in the second. & {\raggedright \lean{states1176}, \lean{installed1173}, \lean{positions1298}\par}\\
+19 & 4799--807 & Group the finite means over the base field. Above an infinite place, identify the deformed price for a fixed restricted embedding. Combine bounds valid for both orientations without assuming that their prices agree. Obtaining those bounds is item 53. & {\raggedright \lean{descend1187}, \lean{programs1187}, \lean{averaged1184}, \lean{comparisonGrid1299}, \lean{together1300}, \lean{loss1302}, \lean{simulated1309}, \lean{ordinary1318}, \lean{restrict1319}, \lean{base1320}, \lean{fibers1320}, \lean{uniform1321}, \lean{weighted1321}\par}\\
+20 & 4809--27 & Restore the uncharged prices, prove the sign of the drop and recover its coefficient exactly. The infinite sum is still over the extension as recorded in item 19. & {\raggedright \lean{finite1171}, \lean{installed1173}, \lean{cancel1298}, \lean{together1300}, \lean{drop1301}, \lean{ordered1302}, \lean{loss1302}, \lean{move1303}, \lean{state1303}, \lean{arch1304}, \lean{weighted1305}, \lean{remove1305}\par}\\
+21 & 4835--38 & Combine the two norm bounds and account for the unit taps and the log dimensions on the joint sample. The remainder tends to zero independently of the embedding. Both approximation allowances stay in the leading expression. & {\raggedright \lean{dimension1106}, \lean{trial1171}, \lean{arch1282}, \lean{card1287}, \lean{negligible1287}, \lean{components1288}, \lean{costLimit1288}, \lean{small1289}, \lean{actual1290}, \lean{tiny1290}\par}\\
+22 & 4838--43 & Bound the cascade log norm for supplied deformation programs. The quadratic averages and the complete finite cost agree after projection to the original assignments. & {\raggedright \lean{physical1144}, \lean{finite1171}, \lean{cost1286}, \lean{charge1289}\par}\\
+23 & 4845--47 & Bound the mode R power by one using at most three pieces. & {\raggedright \lean{five1176}, \lean{ordinary1176}\par}\\
+24 & 4848--55 & Control each mode M power by the quadratic moment bound, including zero power and zero signal. & {\raggedright \lean{entry1176}, \lean{energy1176}\par}\\
+25 & 4855--61 & Average the root grid with its duplicate symbol and control the second moment uniformly. The partition estimate uses the required alphabet-size condition. & {\raggedright \lean{duplicate996}, \lean{average1176}, \lean{partition1178}\par}\\
+26 & 4863--71 & Apply the simultaneous integral matrix map before simulation, enlarging all power ranges and retaining the other legs. This proves the comparison for the joint trial with its stipulated data. & {\raggedright \lean{joint1167}, \lean{direct1167}, \lean{finite1171}, \lean{full1291}, \lean{comparisonGrid1299}\par}\\
+27 & 4873--77 & Use the same zoom for the original, penalty and perturbed comparisons. The penalty estimates run first on this zoom. The original and every remaining perturbed reading are then controlled simultaneously. This avoids a literal combined list. & {\raggedright \lean{shared1168}\textsuperscript{$\dagger$}, \lean{shared1184}, \lean{frozenLoss1173}, \lean{together1300}, \lean{joint1306}, \lean{joint1307}\par}\\
+28 & 4879--87 & Clear the finite list, control scalar corrections, and preserve the direction of the perturbed upper bound. & {\raggedright \lean{clear1168}, \lean{absolute1168}\textsuperscript{$\dagger$}, \lean{actual1183}, \lean{losses1183}, \lean{joint1307}\par}\\
+29 & 4888--98 & Simulate the finite list simultaneously to vanishing error on the selected library zoom with rational rate ratios. This proves the needed limiting version. The literal single $\lambda$ per size with pointwise 1/b accuracy is a separate formulation. & {\raggedright \lean{simulation1168}\textsuperscript{$\dagger$}, \lean{common1168}\textsuperscript{$\dagger$}, \lean{zoom1168}\textsuperscript{$\dagger$}, \lean{averaged1184}, \lean{joint1307}, \lean{compare1308}, \lean{simulated1309}\par}\\
+30 & 4900--04 & Match the actual full-layout edge and gate values to the admissible cascade queries, including the reflected signal and terminal noise. This applies the replacement estimate in any extending context. Establishing the required extension during the sweep is item 45. & {\raggedright \lean{chain1071}, \lean{onCold1075}, \lean{replace1188}, \lean{edgeWeights1313}, \lean{realized1314}, \lean{installed1314}, \lean{box1315}, \lean{reading1316}\par}\\
+31 & 4904--11 & Handle either sign of the mode R shift by choosing the generator with the smaller score. At zero the two coefficients must agree. & {\raggedright \lean{signed1222}, \lean{factor1223}, \lean{actual1225}\par}\\
+32 & 4911--15 & Eliminate the auxiliary scalars from the full sampled comparison at both scales. The two actual residual bounds have only test values, signed corrections and errors. This covers the selected simulation and support choices. & {\raggedright \lean{installed1174}, \lean{selected1234}, \lean{family1253}, \lean{replacement1365}, \lean{clean1366}, \lean{placed1366}, \lean{original1367}, \lean{perturbed1368}, \lean{uniform1369}, \lean{support1370}\par}\\
+33 & 4917--24 & Bound successive penalty removals on the original ranges, leaving all other legs fixed, for typed trials. & {\raggedright \lean{joint1170}, \lean{cutLoss1170}, \lean{both1172}, \lean{prescribed1295}\par}\\
+34 & 4926--34 & Supply all same-site taps and sector typings for the penalty theorem on the full sample with the specified coefficient array. The cost is preserved even with other readings present. Admissibility of the scalar generators is separate in items 30--32. & {\raggedright \lean{place1272}, \lean{ready1275}, \lean{typed1276}, \lean{hotterTap1276}, \lean{cascade1277}, \lean{jointInstall1278}, \lean{typing1279}, \lean{ordinary1279}, \lean{installed1280}, \lean{unique1296}, \lean{penalty1297}\par}\\
+35 & 4934--45 & Bound the total drop on the physical family along the chosen zoom with separate head rates. The threshold for the scale precedes the field choices. & {\raggedright \lean{penaltyCharge1173}, \lean{installed1173}, \lean{penalty1297}, \lean{together1300}\par}\\
+36 & 4946--49 & Pass the inflated effective-mass upper bounds to their large-scale limits. The finite-scale bound uses a factor 1 + (2L + 1)/S. & {\raggedright \lean{tend1082}, \lean{debitLimit1170}\par}\\
+37 & 4951--56 & Use one explicit subtraction for the ordinary, cascade and page terms on the installed grid. It agrees at both scales and passes through every conditional mean. Its use after translating the surrounding context is separate in item 45. & {\raggedright \lean{accounting1229}, \lean{selected1234}, \lean{cancel1195}, \lean{original1310} (def.), \lean{center1310}, \lean{subtraction1311} (def.), \lean{cascade1311}, \lean{common1311}, \lean{support1312}, \lean{centered1312}\par}\\
+38 & 4957--60 & Apply Lemma 5.5 to the actual installed row, with a single constant across grid sizes and extending contexts. Return to physical coordinates after the original replacements. & {\raggedright \lean{proof55}, \lean{moving1174}, \lean{installed1174}, \lean{natural1327}, \lean{installed1328}, \lean{original1336}, \lean{single1339}, \lean{family1340}, \lean{unshift1348}\par}\\
+39 & 4960--66 & Recover the perturbed upper bound by Lemma 5.6, with the signed saving, enlarged cutoff and explicit error. & {\raggedright \lean{proveSource56}, \lean{replace1188}, \lean{threshold1335}, \lean{actual1335}, \lean{upper1341}, \lean{extend1342}, \lean{single1343}, \lean{retained1344}, \lean{family1345}, \lean{unshift1349}\par}\\
+40 & 4967--71 & Compute the ordinary nominal subtraction including excess capacity and the translation of the fresh taps. & {\raggedright \lean{accounting1229}, \lean{translation1241}, \lean{translated1243}\par}\\
+41 & 4972--73 & Compute seed and translation charges and cancel them between local systems. & {\raggedright \lean{charge1194}, \lean{bill1195}, \lean{cancel1195}\par}\\
+42 & 4976--88 & Obtain the ordinary shifted reading, including clearing and the full-sector correction, with uniform error for admissible exterior tops. & {\raggedright \lean{ordinary1215}, \lean{ordinary1228}, \lean{factor1252}\par}\\
+43 & 4990--98 & Replace a whole finite ordinary family in arbitrary extensions. Retain previous readings and add the errors under the coefficient and tap conditions. & {\raggedright \lean{retained1246}, \lean{batch1250}, \lean{family1253}\par}\\
+44 & 4990--98 & Derive the required coefficient valuations and equality at a tie for the generic sampled model with the stipulated initial auxiliary weights. Match the three positions in both state changes. The complete trial identification is item 10. & {\raggedright \lean{locations1256}, \lean{actual1258}, \lean{sampled1262}, \lean{matches1263}, \lean{states1264}, \lean{layout1265}\par}\\
+45 & 4990--98 & Retain earlier readings and work at a common floor. Restore both full physical prices and combine the translation charges with both replacement errors. The original estimate allows the realization to be chosen after the cutoff. & {\raggedright \lean{pack1192}, \lean{joint1193}, \lean{replace1188}, \lean{installed1314}, \lean{fromTwo1317}, \lean{batch1317}, \lean{upper1329}, \lean{absolute1329}, \lean{increment1330}, \lean{translated1330}, \lean{common1331}, \lean{low1331}, \lean{slices1332}, \lean{sensor1332}, \lean{window1333}, \lean{extension1334}, \lean{actual1335}, \lean{original1336}, \lean{retain1337}, \lean{retained1338}, \lean{single1339}, \lean{family1340}, \lean{physical1342}, \lean{family1345}, \lean{joined1346}, \lean{reconcile1347}, \lean{unshift1348}, \lean{unshift1349}, \lean{relations1350}, \lean{flat1350}, \lean{bodies1351}, \lean{cost1351}, \lean{installed1352}, \lean{placed1353}, \lean{joint1353}, \lean{original1354}, \lean{upper1355}, \lean{pages1356}, \lean{taps1357}, \lean{back1358}, \lean{restored1359}, \lean{pageDrift1360}, \lean{wordDrift1360}, \lean{totalDrift1360}, \lean{subtract1361}, \lean{balance1362}, \lean{replacement1365}, \lean{floor1366}, \lean{recombine1367}, \lean{original1367}, \lean{recombine1368}, \lean{perturbed1368}, \lean{arbitrary1369}, \lean{uniform1369}\par}\\
+46 & 4998--5000 & Once all substitutions are made, split the product by test and undo the individual translations. & {\raggedright \lean{pages1195}, \lean{bill1195}, \lean{cancel1195}, \lean{initial1255}, \lean{charged1257}, \lean{exact1364}, \lean{bill1364}\par}\\
+47 & 5002--08 & Match the actual centered values to the same support and positive-scale population. The library mean acts on real functions, so the passage in Lean uses boundedness rather than a separate measure-theoretic premise. No separate classical measurability theorem is claimed. & {\raggedright \lean{population1234}, \lean{support1234} (def.), \lean{support1312}, \lean{descend1370}, \lean{support1370}, \lean{conditional1371}\par}\\
+48 & 5008--14 & Bound the complete residual along every support sequence. Page capacities and both replacement bounds give convergence to a real number for each sequence, hence eventual boundedness. & {\raggedright \lean{support1234} (def.), \lean{family1253}, \lean{taps1363}, \lean{windows1363}, \lean{exact1364}, \lean{bill1364}, \lean{uniform1369}, \lean{support1370}\par}\\
+49 & 5016--22 & Deduce uniform boundedness on the supports from finiteness along every choice sequence. & {\raggedright \lean{uniform1175}, \lean{conditional1371}\par}\\
+50 & 5021--26 & Pass a uniform signed error through the conditional mean given the support bounds and approximations. & {\raggedright \lean{means1175}, \lean{limit1175}, \lean{conditional1371}\par}\\
+51 & 5028--44 & Insert the original coefficients into the cold and thermal values and identify the finite correction and its sign for the full sum. & {\raggedright \lean{priceR1178}, \lean{prices1253} (def.), \lean{correction1361} (def.), \lean{value1365} (def.), \lean{uniform1369}, \lean{conditional1371}, \lean{finite1372}, \lean{cold1373}, \lean{comparison1373}\par}\\
+52 & 5046--62 & Insert the first-state shifts into all test values and identify all three infinite corrections together. & {\raggedright \lean{priceM1178}, \lean{priceR1178}, \lean{replace1188}, \lean{centered1312}, \lean{zero1319}, \lean{restrict1319}, \lean{base1320}, \lean{correction1361} (def.), \lean{value1365} (def.), \lean{perturbed1368}, \lean{difference1374}, \lean{ordinary1376}, \lean{cascade1377}, \lean{join1377}, \lean{offsets1378}, \lean{combined1378}\par}\\
+53 & 5063--68 & Bound the perturbed sum at the size limit with a common cutoff for all base embeddings and trial realizations. The scalar removal was already incorporated in the chosen simulation. The last combination with the finite places is item 55. & {\raggedright \lean{averaged1184}, \lean{family1253}, \lean{limit1175}, \lean{simulated1309}, \lean{centered1312}, \lean{fibers1320}, \lean{weighted1321}, \lean{perturbed1368}, \lean{uniform1369}, \lean{cold1373}, \lean{weighted1380}\par}\\
+54 & 5069--72 & Cancel the actual weighted finite and infinite denominator terms by the product formula on the given support. Insertion into the combined inequality belongs to item 55. & {\raggedright \lean{clear1178}, \lean{finite1372}, \lean{denominator1375}, \lean{cancel1375}, \lean{places1376}\par}\\
+55 & 5074--79 & Combine the centered prices on one simultaneous realization and remove the scale and numeric error, retaining only the norm allowance and final remainder. & {\raggedright \lean{finite1171}, \lean{penaltyCharge1173}, \lean{absorb1306}, \lean{joint1306}, \lean{simulated1309}, \lean{comparison1373}, \lean{cancel1375}, \lean{combined1378}, \lean{penalty1379}, \lean{weighted1380}, \lean{weighted1381}, \lean{zero1382}, \lean{account1382}, \lean{assembly1383}\par}\\
+56 & 5079--81 & Take the large-scale limit of the sufficient penalty upper bounds. Applying that bound to the combined comparison is separate. & {\raggedright \lean{debitLimit1170}, \lean{penalty1379}\par}\\
+57 & 5081--85 & Remove $\delta$ in the actual comparison by the defect bound, uniformly for the positive-scale populations. & {\raggedright \lean{excess1384}, \lean{change1384}, \lean{move1385}, \lean{follow1385}, \lean{means1385}, \lean{cold1386}, \lean{limit1386}, \lean{unmarked1386}\par}\\
+58 & 5086 & Remove the remaining norm allowance ? from the assembled inequality. & {\raggedright \lean{allowance1387}, \lean{remove1387}\par}\\
+59 & 5088--5102 & Compute the leading terms of the two limiting penalty upper bounds and show that their explicit remainder vanishes. This suffices without an equality for the paper's finite-scale expectations. & {\raggedright \lean{debitLimit1170}, \lean{remainderZero1170}, \lean{vanish1379}, \lean{noGap1387}\par}\\
+60 & 5104--12 & Calculate the leading R and M charges, including the mode M moment substitution. The global product-formula cancellation is separate. & {\raggedright \lean{priceR1178}, \lean{totalM1177}, \lean{priceM1178}\par}\\
+61 & 5114--31 & Telescope the cascade edge terms and identify the combined leading charge and terminal correction. & {\raggedright \lean{attach1186}, \lean{oriented1187}, \lean{programs1187}\par}\\
+62 & 5132--34 & Conclude the registered spectral54 for the selected system, with all test and partition quantifiers. Handle empty data separately. & {\raggedright \lean{programs1187}, \lean{spectral54} (def.), \lean{ordinary1376}, \lean{combined1378}, \lean{weighted1380}, \lean{split1284}, \lean{empty1284}, \lean{choose1190}, \lean{clearing1259}, \lean{noGap1387}, \lean{proof54}\par}\\
+\end{longtable}}
+{\footnotesize\begin{longtable}{@{}r p{0.13\textwidth} p{0.47\textwidth} p{0.28\textwidth}@{}}
+\caption{The operations in the proof of Corollary 5.10 of \cite{OAI}}\label{tab:s510}\\
+\toprule
+No. & Lines & Operation & Lean declarations\\
+\midrule
+\endfirsthead
+\toprule
+No. & Lines & Operation & Lean declarations\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & 5163--69 & Enumerate all block windows and prove the complete ordinary-tap comparison with no blocks, including both means. Nonempty blocks continue under the independent-log assumption. & {\raggedright \lean{spectral510} (def.), \lean{proof54}, \lean{pointwise1389}, \lean{single1389} (def.), \lean{ordinary1389}, \lean{compare1389}, \lean{average1391}, \lean{ordinary1391}, \lean{labels1392} (def.), \lean{number1392}\par}\\
+2 & 5171--77 & Index the dilated copies by the finite simplex, levels and products of ratios. & {\raggedright \lean{Simplex901} (def.), \lean{Shell901} (def.), \lean{scale901} (def.), \lean{root901}\par}\\
+3 & 5178--82 & Scale ordinary bands, sites and readings and add the separate readings over a level. & {\raggedright \lean{allowed1165}, \lean{ordinary1165}, \lean{product1165}, \lean{shell1165}\par}\\
+4 & 5178--82 & Construct one admissible level test and identify its cost exactly with the sum over copies. Translate each floor to zero inside the test. This allows any ordering and any padding by zero windows. & {\raggedright \lean{projection1392}, \lean{pack1392} (def.), \lean{allowed1392}, \lean{support1392}, \lean{repeat1393}, \lean{body1393}, \lean{taps1393}, \lean{indexed1394}, \lean{windows1394}, \lean{copies1395}, \lean{combine1395}, \lean{packed1395}\par}\\
+5 & 5184--92 & Organize paths, match successive endpoints and identify each copied window and pad in the actual product test. Path placement is injective and covers the required set. & {\raggedright \lean{paths904} (def.), \lean{join905}, \lean{seam911}, \lean{slots917}, \lean{divide917} (def.), \lean{divide1404} (def.), \lean{commute1404}, \lean{whole1404} (def.), \lean{injective1405}, \lean{image1405}, \lean{none1405}, \lean{page1406} (def.), \lean{allowed1406}, \lean{support1406}, \lean{slots1406}, \lean{legs1407}\par}\\
+6 & 5193--97 & Separate all required endpoints, including final ones, at each fixed depth. A finite set of inequalities suffices since the depth limit comes after restoring the original bands. No all-depth independence theorem is claimed. & {\raggedright \lean{distinct910}, \lean{separate913}, \lean{unpad1420}, \lean{ends1431}, \lean{keys1432}, \lean{tail1423}\par}\\
+7 & 5199--5206 & Complete late paths with strictly increasing, separated edges tending to the first live edge. Zero signals add no reading. & {\raggedright \lean{active912}, \lean{increasing912}, \lean{continuity912}, \lean{separate913}, \lean{padding1165}\par}\\
+8 & 5246--52 & Take interleaved direct sums of compatible supplied live and padding factors, preserving triangular orders. & {\raggedright \lean{physical918}, \lean{padded919}\par}\\
+9 & 5246--52 & Install the interleaved links and centers on every block at every level under edge separation. The actual partition has exactly the claimed ordinary complement. & {\raggedright \lean{Block1162} (def.), \lean{physical918}, \lean{padded919}, \lean{pack1392} (def.), \lean{packed1395}, \lean{feasible1398}, \lean{copy1400}, \lean{divide1404} (def.), \lean{image1405}, \lean{legs1407}, \lean{center1408} (def.), \lean{active1408}, \lean{silent1408}, \lean{cost1409}, \lean{node1410}, \lean{reindex1411}, \lean{indexed1411}, \lean{stripInj1412}, \lean{positive1412}, \lean{all1412} (def.), \lean{chain1413} (def.), \lean{partition1414} (def.), \lean{used1414}\par}\\
+10 & 5254--61 & Scale arbitrary G and K and compute the live price with the original center in the actual product alphabet, assuming distinct right endpoints. Scale both ordinary modes and their shifts and sum over their exact complement. & {\raggedright \lean{ordinary1165}, \lean{ordinary1389}, \lean{packed1395}, \lean{schur1396}, \lean{rescale1396} (def.), \lean{charge1397}, \lean{tax1397}, \lean{node1397}, \lean{rekey1398} (def.), \lean{diagonal1398}, \lean{feasible1398}, \lean{fit1399}, \lean{moment1400}, \lean{copy1400}, \lean{ordinary1401}, \lean{shifted1401}, \lean{legal1402}, \lean{shift1402}, \lean{cost1403}, \lean{combine1403}, \lean{image1405}, \lean{node1415}, \lean{ordinary1415}, \lean{account1416}, \lean{cost1416}, \lean{arch1416}\par}\\
+11 & 5263--69 & Compute the zero-link charge and show that the sum of padding charges vanishes. & {\raggedright \lean{diagonal915}, \lean{zero916}, \lean{fees919}, \lean{total914}, \lean{sumPad1419}\par}\\
+12 & 5270--72 & Apply the all-floors version of 5.4 to the complete partition without extra exact taps. For distinct live endpoints at this finite depth, send the padding parameter to zero with the outer dilation fixed. Only the terminal fee remains. & {\raggedright \lean{pointwise1389}, \lean{allowed1406}, \lean{support1406}, \lean{apart1414} (def.), \lean{separate913}, \lean{finite1418}, \lean{limit1419}, \lean{bill1420}, \lean{unpad1420}\par}\\
+13 & 5274--81 & Bound the reports uniformly, including exact taps. Average the finite sum for the original tests without extra exact taps, taking thermal means before dilation means. & {\raggedright \lean{endpoint903}, \lean{remove903}, \lean{roof1390}, \lean{identity1390}, \lean{mask1390}, \lean{restored1390}, \lean{uniform1390}, \lean{cold1391}, \lean{warm1391}, \lean{average1391}, \lean{layer1417} (def.), \lean{value1417}, \lean{shift1417}, \lean{warm1417}, \lean{defect1418} (def.), \lean{scaled1421}, \lean{bdd1421}, \lean{shell1421}, \lean{bound1422}, \lean{average1422}, \lean{averaged1423}\par}\\
+14 & 5282--89 & Count terminal endpoints and collect their contribution in the final shell, given the finite comparison. & {\raggedright \lean{combined906}, \lean{last906}, \lean{fee1419}, \lean{averaged1423}\par}\\
+15 & 5290--96 & Bound the last shell by a polynomial times a decaying geometric term. The zero vector gives mass at least one. Obtain the 5.10 inequality for separated endpoints without extra exact taps, for every invariant mean in the statement. & {\raggedright \lean{vanish902}, \lean{remove903}, \lean{one1423}, \lean{tail1423}, \lean{result1424}, \lean{vanish1424}, \lean{separated1424}\par}\\
+16 & 5298--5304 & Narrow the bands and fix strict endpoint keys valid for all sufficiently small parameters at the chosen depth. Retain admissibility and the same links throughout the motion. Only finite-depth separation is needed in the Lean argument. & {\raggedright \lean{shrink909}, \lean{distinct910}, \lean{order1431}, \lean{ends1431}, \lean{keys1432}, \lean{change1433} (def.), \lean{hit1433}, \lean{miss1433}, \lean{narrow1433}, \lean{link1434} (def.), \lean{price1434}, \lean{spec1434}, \lean{block1434} (def.), \lean{modes1435} (def.), \lean{bands1435}, \lean{quoteEq1435}\par}\\
+17 & 5304--09 & Prove the full price and uniform reported profile estimates. Pass to both means, restore arbitrary endpoints at fixed depth, then send the terminal bound to zero. Obtain the original inequality with arbitrary ordinary taps and an empty extra exact list. & {\raggedright \lean{tax1436}, \lean{price1436}, \lean{archEq1437}, \lean{archLimit1437}, \lean{strip1438}, \lean{standard1439}, \lean{reading1440}, \lean{loss1440}, \lean{length1441}, \lean{mass1441}, \lean{uniform1441}, \lean{cold1442}, \lean{warm1442}, \lean{identify1443}, \lean{limit1443}, \lean{feeLimit1444}, \lean{compare1445}, \lean{restore1446}, \lean{ordinary1446}\par}\\
+18 & 5311--18 & Refactor both matrices in arbitrary prescribed refinements of the endpoint orders. Comparing strict and weak minors proves exact invariance of both prices. The upper factor is handled via its conjugate transpose. Keeping all original factors fixed is unnecessary. & {\raggedright \lean{legal1165}\textsuperscript{$\dagger$}, \lean{noFixed1165}\textsuperscript{$\dagger$}, \lean{positive1425}, \lean{ordered1425}, \lean{factor1426}, \lean{suffix1426}, \lean{det1427}, \lean{volume1427}, \lean{same1428}, \lean{equal1428}, \lean{weighted1429}, \lean{replace1429}, \lean{retie1430}\par}\\
+19 & 5320--28 & Approximate the exact angular list by finite masks uniformly in the lab and dilation. Append them to the test, pass through both means, and recover the registered 5.10 at every floor for the selected model. & {\raggedright \lean{standard1439}, \lean{reduce1447} (def.), \lean{inj1447}, \lean{decode1447}, \lean{transfer1448}, \lean{both1449}, \lean{finite1450} (def.), \lean{mask1450} (def.), \lean{match1450}, \lean{approx1450}, \lean{extra1451} (def.), \lean{pair1451}, \lean{append1452} (def.), \lean{inherit1452} (def.), \lean{allowed1452}, \lean{exact1452}, \lean{finite1452}, \lean{change1453}, \lean{report1453}, \lean{uniform1454}, \lean{cold1454}, \lean{warm1454}, \lean{limit1455}, \lean{all1455}, \lean{proof510}\par}\\
+\end{longtable}}
+{\footnotesize\begin{longtable}{@{}r p{0.13\textwidth} p{0.47\textwidth} p{0.28\textwidth}@{}}
+\caption{The operations in the deduction of Theorem 5.1 of \cite{OAI}}\label{tab:s51}\\
+\toprule
+No. & Lines & Operation & Lean declarations\\
+\midrule
+\endfirsthead
+\toprule
+No. & Lines & Operation & Lean declarations\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & 5769--71 & Retain only positive pieces as windows as required at 3308--12. Erase point pieces from the width and both types of interaction without changing the count of positive pieces used in the fee. Choose one M and Z per group. & {\raggedright \lean{Group1474} (def.), \lean{grouped1476}, \lean{shrink1490}, \lean{zero1490}, \lean{erase1490}, \lean{fee1490}\par}\\
+2 & 5772--74 & Apply the matrix rule proved in 5.10 with an actual block for every integral full-sector signal and retain modes M and R for the other windows. The all-floor form gives one comparison for arbitrary independent parameters. & {\raggedright \lean{proof510}, \lean{all1455}, \lean{block1472}, \lean{averaged1473}, \lean{assemble1475}, \lean{grouped1476}\par}\\
+3 & 5774--76 & Split finite signed lists by conjugate pairs at each embedding and order the reflected intervals. & {\raggedright \lean{actual872}, \lean{pair873}, \lean{lists843}\par}\\
+4 & 5776--77, 5782--95 & Construct the balanced consecutive sublists by an ordered bijection. Prove that all widths add and the maximum number of auxiliary spacings is $\lceil$k/M$\rceil$$-$1 = $\lfloor$(k$-$1)/M$\rfloor$ $\le$ h\_M. & {\raggedright \lean{ceil1456}, \lean{sizes1456}, \lean{counts1456}, \lean{real1456}, \lean{before1457}, \lean{blocks1457} (def.), \lean{slice1457} (def.), \lean{widths1457}\par}\\
+5 & 5777--80 & Construct both global orders using endpoint magnitude, local address and a final tie breaker. Interleave the triangular factors over any supplied partition into signed sublists, even with tied magnitudes. Connecting the partition to the group data is part of steps 2 and 11. & {\raggedright \lean{physical850}, \lean{sigma918}, \lean{chain1459}, \lean{tied1459}, \lean{rank1460}, \lean{keys1460}, \lean{join1460}\par}\\
+6 & 5796--97 & Supply the spacing estimate of Lemma 5.13, including contact, for a signed sublist at the given Z. & {\raggedright \lean{registered800}, \lean{spacing800}, \lean{apply1457}\par}\\
+7 & 5798 & Add the quadratic identities and charges for the supplied blocks. & {\raggedright \lean{quadratic846}, \lean{charge849}, \lean{taxes849}\par}\\
+8 & 5798--5803 & Count the two cross rectangles, compress intervals on both sides of a cut, and sum the contact bounds over the actual partition with the exact coefficient. & {\raggedright \lean{mono1461}, \lean{contact1461}, \lean{packLeft1462}, \lean{packRight1462}, \lean{rect1462}, \lean{rectangle1463}, \lean{super1463}, \lean{add1464}, \lean{cover1464}, \lean{value1464}, \lean{loss1464}\par}\\
+9 & 5804--08 & Bound the entropy difference by r log M for the actual positive sublist widths, allowing M greater than the list length. & {\raggedright \lean{widths1457}, \lean{pos1465}, \lean{entropy1465}, \lean{joined1465}\par}\\
+10 & 5810--16 & Combine the spacing and cross-list estimates at arbitrary M and Z, obtaining the full matrix price for a single signed list including ties. & {\raggedright \lean{ledger1458}, \lean{direct1458}, \lean{scaled1458}, \lean{tied1459}, \lean{sum1466}, \lean{local1466}, \lean{prescribed1467}\par}\\
+11 & 5818--25 & Sum widths and kernels for changing pairings. Convert weighted place sums for both interaction and moment to embedding averages. & {\raggedright \lean{batch874}, \lean{scale874}, \lean{indexed1468}, \lean{scalar1469}, \lean{place1469}, \lean{places1471}, \lean{partners1471}, \lean{fee1471}, \lean{variance1471}, \lean{equality1473}\par}\\
+12 & 5827--43 & Expand the weighted second moment, subtract the assignment mean, permute the embeddings for each label and apply the stated variance bound over all signals. The centered price is realized in the triangular matrix estimate. & {\raggedright \lean{weighted859}, \lean{mean875}, \lean{indexed1468}, \lean{image1470}, \lean{permute1470}, \lean{moment1470}, \lean{average1470}, \lean{centeredPrice1470}\par}\\
+13 & 5844--46 & Restore sector mass and the count of signals with a common average variance bound, separate choices of M and Z per group, and the remaining modes and exact taps. & {\raggedright \lean{group1474}, \lean{slot1475}, \lean{unchanged1475}, \lean{assemble1475}, \lean{grouped1476}\par}\\
+14 & 5847--49 & Prove the log(y$^2$) lower bound and take independent infima using a common positive tolerance for the finite family. & {\raggedright \lean{floor1477}, \lean{bounds1477}, \lean{near1477}, \lean{coeff_nonneg1478}, \lean{infimum1478}, \lean{adjustable1478}\par}\\
+15 & 5851--59 & Solve the positive scale equation for fixed M, specialize to M=N and M=1, and show that the optimized term differs from 2 log y by a quantity tending to zero for fixed N. & {\raggedright \lean{root1479}, \lean{fixed1479}, \lean{many1479}, \lean{one1479}, \lean{ratio1480}, \lean{residual1480}, \lean{leading1480}\par}\\
+16 & 5861--74 & Choose the uniform ceiling for M and the parameters b and Z. Bound the exponent and put $\lambda$ in the unit interval. & {\raggedright \lean{ceiling1481}, \lean{scale1481}, \lean{radical1482}, \lean{exponent1482}\par}\\
+17 & 5875--83 & Apply exponential convexity and the ceiling estimate to get the explicit two-term bound. & {\raggedright \lean{chord1483}, \lean{simple1483}, \lean{uniform1483}\par}\\
+18 & 5884--90 & Optimize the coefficient, identify the exact constant and give the explicit grouped comparison. & {\raggedright \lean{subst1484}, \lean{deriv1484}, \lean{critical_eq1485}, \lean{minimum1485}, \lean{exact1486}, \lean{best1486}, \lean{price1486}, \lean{explicitBound1486}\par}\\
+19 & 5892--99 & Prove the large-Y expansion with the actual width, including contact, collapse and changes in the count of surviving pieces. The error is independent of the other test data. & {\raggedright \lean{residual1487} (def.), \lean{bound1487}, \lean{limit1487}, \lean{physical1488}, \lean{width_cont1488}, \lean{kernel1488}, \lean{continuous1488}, \lean{main1489} (def.), \lean{limit1489}, \lean{spectral51} (def.), \lean{proof51}\par}\\
+\end{longtable}}
+
+\section{The calibration}\label{sec:cal}
+
+Table~\ref{tab:cal} records, in the words of the development's own
+progress file at round~1850, the state of the results of Section~7
+of~\cite{OAI} used for the calibration. At that round the assembly of
+Proposition~7.21 was conditional on principal primes. Rounds
+1851--1893 completed the construction with split primes
+(\lean{framed1804Split}), and Table~\ref{tab:run} lists the last ten
+rounds before that point as an example of its content.
+
+{\small\begin{longtable}{@{}p{0.30\textwidth} p{0.64\textwidth}@{}}
+\caption{Components of the calibration at round 1850}\label{tab:cal}\\
+\toprule
+Component & Status in this application\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+5.1 on the frame & Proved on the separated plans.\\
+7.14 on the offers & Proved in project scope.\\
+7.17--7.18 & The terminal bound needed by selection is proved on the supplied runs.\\
+7.19 & Proved in project scope. The same history precedes all admissible choices.\\
+7.20 & Proved on supplied sharp runs.\\
+7.21 assembly & Conditional on PrincipalIntervals.\\
+Section prices & The endpoint error holds along valid paths.\\
+One full singleton run & Proved over a split prime without a principal generator. Assembly across the board and a supply of split primes remain open.\\
+7.22 and 7.23 & Proved in project scope. The reverse basis now also retains its coefficient control.\\
+7.4 & Calibration follows from the frame basis estimate.\\
+\end{longtable}}
+{\small\begin{longtable}{@{}p{0.36\textwidth} p{0.58\textwidth}@{}}
+\caption{Rounds 1841--1850}\label{tab:run}\\
+\toprule
+Component & What Lean checks\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1841. Reading the packet endpoints & The grouped endpoint estimate applies to the original packet readings along a valid path.\\
+1842. Building a successor frame & A cleared frame admits a sharp, uniform successor with the original layout.\\
+1843. Fixing the update once & One update function can be fixed before the sequence of readings.\\
+1844. Inactive leaves and placement & The one-letter section leaves every inactive alphabet unchanged.\\
+1845. Clearance at a specified place & The active singleton and the ordinary completion satisfy one common frame criterion.\\
+1846. Ordering the prefix alphabets & The next digit produces exactly the next prefix alphabet.\\
+1847. Induction along one run & Every actual prefix of a singleton run has the prescribed alphabet.\\
+1848. Controlling the scalar product & The scalar product is p on the active leaf and one elsewhere.\\
+1849. Common places before the histories & One place at each slot works across the entire family of histories.\\
+1850. A full singleton run at a split prime & One complete singleton run works over an arbitrary split prime with no principal-ideal assumption.\\
+\end{longtable}}
+
+\subsection*{The supply of primes}
+The construction of frames needs, for all large $G$ and every real
+$u$ in one of the ranges $[a(\log G)^8,b(\log G)^8]$ and
+$[aG^6,bG^6]$, a prime $p$ outside a given finite set, split
+completely in $F$, with $u\le\log p\le u+e^{-(\log G)^3}$
+(\lean{SplitIntervals1876}). This follows from \eqref{eq:C1}: the
+number of such primes has main term of order $e^{u}e^{-(\log G)^3}/u$
+and the error of \eqref{eq:C1} is $O(e^{u}e^{-c\sqrt u})$, which is
+smaller in both ranges since $\sqrt u$ is at least a constant times
+$(\log G)^4$. The formal proof is \lean{windows1878}.
+
+In~\cite{OAI} the primes are also required to have principal prime
+factors, which that text obtains from the same estimate for the
+Hilbert class field of $F$. The statement with this requirement,
+\lean{PrincipalIntervals}, should follow by that argument, but it is
+not a consequence of Hypothesis~\ref{hyp:C} as stated here and we have
+not verified it. The formal
+construction avoids it.
+
+\section{The register}\label{sec:register}
+
+Table~\ref{tab:register} lists the $119$ statements
+of~\cite{OAI} (``Spectral'') and its two companion texts (``Prices'',
+``Windows'') tracked by the development, with the labels of the
+sources. ``Proved (scope)'' means that the named Lean proposition,
+which is a specialization of the source statement to the objects of
+this application, has a Lean proof. ``Partial'' means that a weaker
+proposition is proved. The $47$ statements that are partial or not
+started are not needed for Theorem~\ref{thm:main}. Some are replaced by
+the statements of Layer~3, and Lemma~9.6 of ``Windows'' is
+Hypothesis~\ref{hyp:C}. A dagger marks a proposition whose Lean
+statement belongs to the private development and is not in the import
+closure of Theorem~\ref{thm:main}: the final proof uses the results of
+Layer~3 in its place, or does not need it.
+
+{\footnotesize\begin{longtable}{@{}l l p{0.19\textwidth} p{0.14\textwidth} p{0.40\textwidth}@{}}
+\caption{The register of tracked statements}\label{tab:register}\\
+\toprule
+Text & No. & Label & Status & Lean proposition\\
+\midrule
+\endfirsthead
+\toprule
+Text & No. & Label & Status & Lean proposition\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Spectral & 5.1 & \lean{thm:A} & proved (scope) & \lean{Erdos366.Skeleton.Neutral.spectral51}\\
+Spectral & 5.4 & \lean{prop:A1} & proved (scope) & \lean{Erdos366.Skeleton.Neutral.spectral54}\\
+Spectral & 5.5 & \lean{lem:A2} & proved (scope) & \lean{Erdos366.Skeleton.Neutral.spectral55}\\
+Spectral & 5.6 & \lean{lem:A3} & proved (scope) & \lean{Erdos366.Skeleton.Neutral.sourcePerturbation56}\\
+Spectral & 5.7 & \lean{lem:A4} & proved (scope) & \lean{Erdos366.Register.s5_7}\textsuperscript{$\dagger$}\\
+Spectral & 5.8 & \lean{lem:A4-change} & proved (scope) & \lean{Erdos366.Register.s5_8}\textsuperscript{$\dagger$}\\
+Spectral & 5.9 & \lean{lem:A5emp} & proved (scope) & \lean{Erdos366.Register.s5_9}\textsuperscript{$\dagger$}\\
+Spectral & 5.10 & \lean{cor:A5} & proved (scope) & \lean{Erdos366.Skeleton.Neutral.spectral510}\\
+Spectral & 5.11 & \lean{lem:A6} & proved (scope) & \lean{Erdos366.Register.s5_11}\textsuperscript{$\dagger$}\\
+Spectral & 5.13 & \lean{lem:A7-spacing} & proved (scope) & \lean{Erdos366.Register.Spacing.s5_13}\\
+Spectral & 6.2 & \lean{lem:B2length} & proved (scope) & \lean{Erdos366.Register.s6_2}\textsuperscript{$\dagger$}\\
+Spectral & 6.3 & \lean{lem:B2trunc} & proved (scope) & \lean{Erdos366.Register.s6_3}\textsuperscript{$\dagger$}\\
+Spectral & 6.4 & \lean{lem:B1columns} & proved (scope) & \lean{Erdos366.Register.s6_4}\textsuperscript{$\dagger$}\\
+Spectral & 6.8 & \lean{thm:B1} & proved (scope) & \lean{Erdos366.Register.s6_8}\textsuperscript{$\dagger$}\\
+Spectral & 6.9 & \lean{lem:B4frame} & proved (scope) & \lean{Erdos366.Register.s6_9}\textsuperscript{$\dagger$}\\
+Spectral & 6.11 & \lean{lem:B4transfer} & proved (scope) & \lean{Erdos366.Register.s6_11}\textsuperscript{$\dagger$}\\
+Spectral & 6.14 & \lean{lem:B4layers} & proved (scope) & \lean{Erdos366.Register.s6_14}\textsuperscript{$\dagger$}\\
+Spectral & 6.18 & \lean{lem:B3} & proved (scope) & \lean{Erdos366.Register.s6_18}\textsuperscript{$\dagger$}\\
+Spectral & 6.19 & \lean{lem:B6cost} & proved (scope) & \lean{Erdos366.Register.s6_19}\textsuperscript{$\dagger$}\\
+Spectral & 6.20 & \lean{prop:B2} & proved (scope) & \lean{Erdos366.Register.s6_20}\textsuperscript{$\dagger$}\\
+Spectral & 6.21 & \lean{thm:B4} & proved (scope) & \lean{Erdos366.Register.s6_21}\textsuperscript{$\dagger$}\\
+Spectral & 7.4 & \lean{thm:C} & partial & \lean{Erdos366.Skeleton.Calibration.calibration74}\\
+Spectral & 7.5 & \lean{lem:C1-abc} & proved (scope) & \lean{Erdos366.Register.s7_5}\textsuperscript{$\dagger$}\\
+Spectral & 7.6 & \lean{lem:C1-shadow} & partial & \lean{Erdos366.Register.s7_6}\textsuperscript{$\dagger$}\\
+Spectral & 7.7 & \lean{lem:C1-marker} & partial & \lean{Erdos366.Register.s7_7}\textsuperscript{$\dagger$}\\
+Spectral & 7.8 & \lean{prop:C1-raw} & partial & \lean{Erdos366.Register.s7_8}\textsuperscript{$\dagger$}\\
+Spectral & 7.9 & \lean{lem:C1-convolution} & proved (scope) & \lean{Erdos366.Register.s7_9}\textsuperscript{$\dagger$}\\
+Spectral & 7.11 & \lean{lem:C4-step} & partial & \lean{Erdos366.Register.s7_11}\textsuperscript{$\dagger$}\\
+Spectral & 7.12 & \lean{lem:C4-period} & partial & \lean{Erdos366.Register.s7_12}\textsuperscript{$\dagger$}\\
+Spectral & 7.13 & \lean{lem:C4-level} & not started & \\
+Spectral & 7.14 & \lean{lem:C4-full} & not started & \\
+Spectral & 7.17 & \lean{lem:C5-sweep} & not started & \\
+Spectral & 7.18 & \lean{prop:C5-discrepancy} & not started & \\
+Spectral & 7.19 & \lean{lem:C5-selection} & proved (scope) & \lean{Erdos366.Skeleton.Neutral.spectral719}\\
+Spectral & 7.20 & \lean{prop:C5-selected} & proved (scope) & \lean{Erdos366.Skeleton.Neutral.spectral720}\\
+Spectral & 7.21 & \lean{prop:C6-bases} & partial & \lean{Erdos366.Skeleton.Calibration.basis721}\\
+Spectral & 7.22 & \lean{lem:C6-depths} & proved (scope) & \lean{Erdos366.Skeleton.Depths.specializedDepths}\\
+Spectral & 7.23 & \lean{lem:C6-reverse} & proved (scope) & \lean{Erdos366.Skeleton.Depths.reverseRows}\\
+Spectral & 8.5 & \lean{cor:Dframe} & not started & \\
+Spectral & 8.6 & \lean{lem:Drows} & partial & \lean{Erdos366.Skeleton.ShortRows.shortRows86}\\
+Spectral & 8.8 & \lean{prop:Dneutral} & not started & \\
+Spectral & 8.9 & \lean{lem:D5reduced} & proved (scope) & \lean{Erdos366.Skeleton.Neutral.calls89}\\
+Prices & 1.3 & \lean{P.thm:A3} & proved (scope) & \lean{Erdos366.Register.p1_3}\textsuperscript{$\dagger$}\\
+Prices & 2.1 & \lean{P.lem:A-convex} & proved (scope) & \lean{Erdos366.Register.p2_1}\textsuperscript{$\dagger$}\\
+Prices & 2.2 & \lean{P.cor:A-first} & proved (scope) & \lean{Erdos366.Register.p2_2}\textsuperscript{$\dagger$}\\
+Prices & 2.5 & \lean{P.prop:A4} & proved (scope) & \lean{Erdos366.Register.p2_5}\textsuperscript{$\dagger$}\\
+Prices & 2.11 & \lean{P.thm:A5} & not started & \\
+Prices & 2.12 & \lean{P.lem:A-approx} & proved (scope) & \lean{Erdos366.Register.p2_12}\textsuperscript{$\dagger$}\\
+Prices & 3.4 & \lean{P.lem:B2-mixing} & proved (scope) & \lean{Erdos366.Register.p3_4}\textsuperscript{$\dagger$}\\
+Prices & 3.5 & \lean{P.prop:B2} & proved (scope) & \lean{Erdos366.Register.p3_5}\textsuperscript{$\dagger$}\\
+Prices & 3.14 & \lean{P.lem:B4} & proved (scope) & \lean{Erdos366.Register.p3_14}\textsuperscript{$\dagger$}\\
+Prices & 3.15 & \lean{P.prop:B4} & proved (scope) & \lean{Erdos366.Register.p3_15}\textsuperscript{$\dagger$}\\
+Prices & 3.17 & \lean{P.prop:B5} & proved (scope) & \lean{Erdos366.Register.Taps.p3_17}\textsuperscript{$\dagger$}\\
+Prices & 3.20 & \lean{P.lem:B6} & proved (scope) & \lean{Erdos366.Register.p3_20}\textsuperscript{$\dagger$}\\
+Prices & 3.21 & \lean{P.prop:B7} & not started & \\
+Prices & 4.7 & \lean{P.prop:C2} & proved (scope) & \lean{Erdos366.Register.Supply.p4_7}\textsuperscript{$\dagger$}\\
+Prices & 4.9 & \lean{P.lem:C3} & proved (scope) & \lean{Erdos366.Register.Supply.p4_9}\textsuperscript{$\dagger$}\\
+Prices & 4.12 & \lean{P.lem:C4decoupling} & proved (scope) & \lean{Erdos366.Register.Supply.p4_12}\\
+Prices & 4.13 & \lean{P.prop:C4} & proved (scope) & \lean{Erdos366.Register.Supply.p4_13}\\
+Prices & 4.16 & \lean{P.prop:C5} & proved (scope) & \lean{Erdos366.Register.Supply.p4_16}\\
+Prices & 4.22 & \lean{P.prop:C6} & proved (scope) & \lean{Erdos366.Register.Supply.p4_22}\\
+Prices & 4.23 & \lean{P.cor:C6} & proved (scope) & \lean{Erdos366.Register.Supply.p4_23}\textsuperscript{$\dagger$}\\
+Prices & 4.27 & \lean{P.prop:C7} & proved (scope) & \lean{Erdos366.Register.Supply.p4_27}\textsuperscript{$\dagger$}\\
+Prices & 4.28 & \lean{P.lem:C7} & proved (scope) & \lean{Erdos366.Register.Supply.p4_28}\textsuperscript{$\dagger$}\\
+Prices & 5.2 & \lean{P.lem:D2} & proved (scope) & \lean{Erdos366.Register.Supply.p5_2}\textsuperscript{$\dagger$}\\
+Prices & 5.3 & \lean{P.thm:D2} & proved (scope) & \lean{Erdos366.Register.Supply.p5_3}\textsuperscript{$\dagger$}\\
+Prices & 5.5 & \lean{P.thm:D3} & proved (scope) & \lean{Erdos366.Register.Supply.p5_5}\textsuperscript{$\dagger$}\\
+Prices & 5.8 & \lean{P.prop:D4} & proved (scope) & \lean{Erdos366.Register.Supply.p5_8}\textsuperscript{$\dagger$}\\
+Prices & 5.11 & \lean{P.prop:D6} & proved (scope) & \lean{Erdos366.Register.Supply.p5_11}\\
+Prices & 5.12 & \lean{P.prop:D-complete} & proved (scope) & \lean{Erdos366.Register.Supply.p5_12}\textsuperscript{$\dagger$}\\
+Prices & 6.7 & \lean{P.lem:E2} & proved (scope) & \lean{Erdos366.Register.Supply.p6_7}\\
+Prices & 6.10 & \lean{P.lem:E3} & proved (scope) & \lean{Erdos366.Register.p6_10}\textsuperscript{$\dagger$}\\
+Prices & 6.15 & \lean{P.lem:E-evaluation} & proved (scope) & \lean{Erdos366.Register.Supply.p6_15}\\
+Prices & 6.19 & \lean{P.prop:E4} & proved (scope) & \lean{Erdos366.Register.Supply.p6_19}\\
+Prices & 6.21 & \lean{P.lem:E-perturbation} & proved (scope) & \lean{Erdos366.Register.Supply.p6_21}\textsuperscript{$\dagger$}\\
+Prices & 6.23 & \lean{P.prop:E5} & proved (scope) & \lean{Erdos366.Register.Supply.p6_23}\\
+Prices & 6.24 & \lean{P.lem:E-decoupling} & proved (scope) & \lean{Erdos366.Register.Supply.p6_24}\\
+Prices & 6.25 & \lean{P.lem:E-backlink} & proved (scope) & \lean{Erdos366.Register.Supply.p6_25}\\
+Prices & 7.3 & \lean{P.lem:F1} & not started & \\
+Prices & 7.5 & \lean{P.lem:F2} & not started & \\
+Prices & 7.6 & \lean{P.prop:F3} & not started & \\
+Prices & 7.9 & \lean{P.prop:F5} & not started & \\
+Prices & 7.10 & \lean{P.lem:Finterpolation} & not started & \\
+Prices & 7.12 & \lean{P.thm:F6} & not started & \\
+Prices & 7.13 & \lean{P.lem:Fangular} & not started & \\
+Prices & 7.15 & \lean{P.lem:F7} & not started & \\
+Prices & 8.2 & \lean{P.thm:G1} & not started & \\
+Prices & 8.5 & \lean{P.prop:G2} & not started & \\
+Prices & 8.6 & \lean{P.lem:G3} & not started & \\
+Prices & 9.3 & \lean{P.thm:Hmonomial} & not started & \\
+Prices & 9.4 & \lean{P.cor:Hproduct} & proved (scope) & \lean{Erdos366.Register.Supply.p9_4}\\
+Prices & 9.5 & \lean{P.cor:Hfrobenius} & proved (scope) & \lean{Erdos366.Register.Supply.p9_5}\\
+Prices & 9.7 & \lean{P.lem:Hdecomposition} & not started & \\
+Prices & 10.3 & \lean{P.thm:I1} & proved (scope) & \lean{Erdos366.Register.Supply.p10_3}\\
+Prices & 10.6 & \lean{P.thm:I2} & proved (scope) & \lean{Erdos366.Register.Supply.p10_6}\\
+Prices & 10.8 & \lean{P.lem:I3} & proved (scope) & \lean{Erdos366.Register.Supply.p10_8}\\
+Prices & 10.10 & \lean{P.cor:I3} & proved (scope) & \lean{Erdos366.Register.Supply.p10_10}\\
+Prices & 11.5 & \lean{P.thm:J1} & not started & \\
+Prices & 11.6 & \lean{P.lem:J2} & proved (scope) & \lean{Erdos366.Skeleton.Neutral.prices1163}\\
+Prices & 12.4 & \lean{P.lem:Kconvex} & not started & \\
+Prices & 12.6 & \lean{P.lem:Kextract} & not started & \\
+Prices & 12.8 & \lean{P.lem:K4} & not started & \\
+Prices & 13.4 & \lean{P.lem:L3} & proved (scope) & \lean{Erdos366.Register.p13_4}\textsuperscript{$\dagger$}\\
+Prices & 14.5 & \lean{P.lem:M-comparison} & not started & \\
+Windows & 2.3 & \lean{W.L:Witt} & not started & \\
+Windows & 6.6 & \lean{W.F:PF} & not started & \\
+Windows & 6.11 & \lean{W.F:lid-formula} & not started & \\
+Windows & 6.12 & \lean{W.F:emp-lemma} & not started & \\
+Windows & 6.14 & \lean{W.F:penalty} & not started & \\
+Windows & 7.5 & \lean{W.S:shadow} & not started & \\
+Windows & 7.6 & \lean{W.S:rules} & not started & \\
+Windows & 8.18 & \lean{W.J:subgroup} & proved (scope) & \lean{Erdos366.Skeleton.Removal.windows818}\textsuperscript{$\dagger$}\\
+Windows & 8.19 & \lean{W.J:weighted} & not started & \\
+Windows & 8.20 & \lean{W.J:literal} & not started & \\
+Windows & 8.22 & \lean{W.J:ghost} & not started & \\
+Windows & 9.6 & \lean{W.W:chebotarev} & not started & \\
+Windows & 11.3 & \lean{W.H:algebra} & proved (scope) & \lean{Erdos366.Register.w11_3}\textsuperscript{$\dagger$}\\
+Windows & 11.4 & \lean{W.H:windows} & not started & \\
+Windows & 11.5 & \lean{W.H:segre} & not started & \\
+\end{longtable}}
+
+\section{The reduction}\label{sec:reduction}
+
+The following outlines give the numerical inequalities used in Lean.
+Their local estimates, including the cases of $2$ and $3$, are in the
+accompanying development.
+
+\subsection{The unconditional bound}
+The proof uses the one-band inequality of~\cite{OAIrepo}, formalized
+as \lean{Spectral.inequality}. Let the data satisfy the stability and
+local conditions in \lean{Spectral.Input} over a totally complex
+Galois extension of $\Q$. For a band $I=[l,h)$ put $D=1/l-1/h$.
+In the library's normalization,
+\[
+ \sum_{v\ \mathrm{finite}} n_v
+   \bigl(\psi_v(I)+2D\delta_v-w_v S_v\bigr)
+ \ \le\ D\bigl(j+2\log(h/l)+4\theta(I)\bigr).
+\]
+Here $n_v$ is the place weight, $\delta_v$ is minus the logarithm of
+the local maximum norm of the input vector, and
+$\psi_v(I)=\int_I\min(w_v,2c_v/u-w_v,d_v/u)\,du/u$
+for the local flag parameters $(w_v,c_v,d_v)$. For the input matrix
+$L$, put $\Xi_\sigma=1+\sigma(L)^*\sigma(L)$. Then $j$ is the average
+of $\frac12\log|\det\Xi_\sigma|$ over complex embeddings, $S_v$ is the
+average flag penalty \lean{Flag.fee} for these metrics, and $\theta(I)$
+is the band constant \lean{Spectral.theta}. The library derives the
+cyclic comparison used below from this inequality.
+
+Put $a=n+1$. For $n<2^{182}$ the result is immediate. Otherwise take
+$X^2=-n$ and the two quartics
+\[
+ z^4-8Xz^3+18z^2-27,\qquad z^4+8Xz^3+18z^2-27.
+\]
+For this family the local bounds in \lean{OcticScore.allScores} give
+the weighted prime contribution
+$0.10006125\log a-\log 2-\log 3$ as a lower bound.
+Indeed the ordinary rate is $(0.54997+0.25052)/8$ per unit of
+multiplicity in $a$, with a deduction of one unit at each of $2$ and $3$.
+The one-band comparison, applied to the eight roots with parameter
+$q=3.87$ and with the frame used in the development,
+yields \cite{OAIrepo}
+\begin{align*}
+ 0.10006125\log a-\log 2-\log 3
+ &\le \tfrac1{12}\log n+\tfrac16\log8+0.0001+\tfrac12\log3\\
+ &\qquad+\max(0,\log24+b(q)),\\
+ b(q)&=2\log q+2\bigl(\tfrac q{q-1}\log q-\log(q-1)\bigr)-4.83.
+\end{align*}
+Here \lean{OcticGlobal.bound} combines the height and local estimates.
+Moving the two negative logarithms to the right gives constant term
+less than $5.284$. But $(0.10006125-1/12)\,456\log2>5.284$.
+Since $n<a$, we obtain $a<2^{456}$.
+
+
+\subsection{A cover of the line}
+Suppose $n$ is powerful and $a=n+1$ is cube-full. Consider
+\[
+ \Phi_a(U)=(U^6-1)(U^6-9)^3+64\,a\,U^{18}.
+\]
+The identity $(w-1)(w-9)^3+64w^3=(w^2+18w-27)^2$ shows that at a root $U$, with $w=U^6$,
+\[
+ (w-1)(w-9)^3=-64\,a\,w^3,\qquad (w^2+18w-27)^2=-64\,n\,w^3 .
+\]
+Thus the rational function $-(w-1)(w-9)^3/(64w^3)$, which has zeros of order $1$ and $3$,
+takes the value $a$ at $w$, while the same function minus one, which has two double zeros,
+takes the value $n$. Cube-fullness of $a$ and powerfulness of $n$ become statements about how close $w$ is,
+at each prime, to these zeros.
+
+Take the splitting field $E$ of $\Phi_a(U)(U^2+U+1)$ over $\Q$, and
+fix a primitive cube root of unity $\zeta\in E$. This Galois field has
+no real embedding. For each of the $24$ roots $U$ of $\Phi_a$, counted
+with multiplicity, put
+\[
+ P_U=(1-U:\ \zeta-\zeta^2U)\in\PP^1(E).
+\]
+For $a\ge36$ these points are nonreal at every embedding, hence nonrational.
+
+\subsection{Two bounds for one quantity}
+Write $a=x^3y^4z^5$ with $yz$ squarefree, which is possible exactly when $a$ is cube-full,
+and define the \emph{weight}
+\[
+ W(a)=x^6y^{11}z^{16}=\prod_{p^m\,\|\,a}p^{\,2m+3(m\bmod 3)} .
+\]
+The set of primes is $S=\{2,3\}\cup\{p:p\mid an\}$. Write
+$s_p$ for the local score defined in Appendix~\ref{app:scores} at
+$m=\operatorname{ord}_p(a)$ and $r=\operatorname{ord}_p(n)$.
+Let $c_0=\frac{11}{12}\log2+\frac4{15}\log3$. With the sum over the
+four roots $w$ of $(w-1)(w-9)^3+64aw^3$ counted with multiplicity, set
+\begin{align*}
+ M(a)&=\tfrac14\sum_w\log(1+|w|^{1/3})+\tfrac12\log3,\\
+ \operatorname{exc}(a,n)&=\sum_{p\in S}s_p\log p-M(a)-\frac{\cA+c_0}{4/3}.
+\end{align*}
+The same quantity measures the arithmetic lower bound and the analytic
+upper bound. The factor $3/2$ below is $2/R(f)$.
+
+\begin{proposition}[Lower bound]\label{prop:lower}
+If $n$ is powerful, $a=n+1$ is cube-full, $a\ge2^{60}$ and $W(a)\ge2^{200}$,
+then $\operatorname{exc}(a,n)>\tfrac32\cdot0.0514157$.
+\end{proposition}
+\begin{proof}
+Put $\rho=0.7894/8-1/12$. The prime estimates of Appendix~\ref{app:scores} give
+\[
+ \sum_{p\in S}s_p\log p\ge
+ \tfrac1{12}\log a+\tfrac{\rho}{2}\log W(a)-0.09375\log2-0.60\log3.
+\]
+The checked estimates \lean{Profile366.arch_upper} and
+\lean{Spectral93.fee_sharp} give
+\[
+ M(a)\le\tfrac1{12}\log a+\tfrac12\log2+\tfrac12\log3+0.010,
+ \qquad \frac{\cA+c_0}{4/3}\le-0.64375.
+\]
+It follows that
+$\operatorname{exc}(a,n)\ge100\rho\log2-0.59375\log2-1.1\log3+0.63375$.
+This is strictly greater than $\frac32\cdot0.0514157$ by
+\lean{Global366.bitTolerance_200}.
+\end{proof}
+
+The lower bound in this proof, multiplied by $2/3$, is approximately
+$0.05141576234$. We round down to $0.0514157$ to retain strictness.
+The last digits reflect the estimates and the chosen search region.
+
+\begin{proposition}[Direct upper bound]\label{prop:upper}
+Assume the stable comparison of Definition~\ref{hyp:S} with tolerance $\delta\ge0$. If $n$ is powerful,
+$a=n+1$ is cube-full and $a\ge36$, then
+$\operatorname{exc}(a,n)\le\tfrac32\delta$.
+\end{proposition}
+\begin{proof}[Proof outline]
+Fix a mark $P_U$ and use its displayed representative $\lambda_U$.
+Write $h_\infty(\lambda_U)$ and $h_{\mathrm{fin}}(\lambda_U)$ for the
+two parts of its height. The local calculation in
+\lean{Global366.local_list} and \lean{Global366.cover_prices} gives
+tests at $p\in S$ whose sum
+$N_U=\sum_{p\in S}\sum_{v\mid p} n_v(D_v^0-w_vh(\alpha_v))$
+satisfies, on averaging over the 24 marks,
+\[
+ \frac{1}{24}\sum_U\bigl(N_U-\tfrac43 h_{\mathrm{fin}}(\lambda_U)\bigr)
+ \ge \tfrac23\sum_{p\in S}s_p\log p .
+\]
+The local estimates are for the list of roots. No individual root has
+to attain the average. At the remaining primes the cover gives unit
+content and tests with zero weight and $D_v^0\ge0$.
+Complete each family using these tests. A stable completion satisfies
+\eqref{eq:S} by hypothesis. For an unstable completion the checked
+inequality \lean{Global366.unstable_estimate} gives the bound with
+zero tolerance. Restoring the scalar contacts in either case gives
+\[
+ N_U\le \tfrac43 h(P_U)+(\cA+c_0)/2+\delta .
+\]
+The archimedean mean of $h_\infty(\lambda_U)$ is $M(a)/2$, since
+$\|\lambda_U\|^2=\sqrt3(1+|U|^2)$ and each $w=U^6$ has six lifts.
+Averaging the last bound cancels the finite heights. Multiplication by
+$3/2$ gives the asserted estimate.
+\end{proof}
+
+\subsection{Conclusion}
+Hypothesis~\ref{hyp:F} forces $W(a)>2^{200}$ for any solution.
+The identity $a^{16}=W(a)^5(x^2y)^9$ then implies $a>2^{60}$.
+The two propositions give incompatible bounds whenever the stable
+comparison holds with some tolerance $\delta\le0.0514157$. This is the
+deduction of the first version of this paper
+(\lean{Global366.SlotEnergy.direct_of_le}).
+
+\subsection{The form used for Theorem~\ref{thm:main}}\label{sub:box}
+Theorem~\ref{thm:comparison} does not give the stable comparison in
+general. It gives the comparison for the points and tests of this
+section only, and with a tolerance that grows slowly with $a$. The
+formal proof of Theorem~\ref{thm:main} is arranged accordingly
+(\lean{Global366.finish_direct}).
+\begin{enumerate}
+\item By Theorem~\ref{thm:bound} a solution has $a<2^{456}$. Then the
+set $S$ has at most $59$ primes, each below $2^{228}$
+(\lean{Global366.candidate_support}).
+\item Hypothesis~\ref{hyp:F} gives $W(a)>2^{200}$ and $a>2^{60}$
+(\lean{Weighted93.outside200}).
+\item For such $a$ and each root $U$, the local tests at the primes of
+$S$ may be restricted to a finite grid, and the largest total gain over
+the grid is at most the right-hand side of \eqref{eq:S} with tolerance
+\[
+ 0.051+t(a),\qquad t(a)=\max\bigl(0,\ 0.0102\,(\log a-100\log2)\bigr).
+\]
+This is the statement \lean{Global366.Comparison200}, and it is what
+Theorem~\ref{thm:comparison} proves from Hypothesis~\ref{hyp:C}.
+\item The arithmetic lower bound exceeds this tolerance, so the
+comparison of step~(3) fails for every solution with $a>2^{60}$ and
+$W(a)>2^{200}$ (\lean{Global366.violation200sharp},
+\lean{Global366.flex200}).
+\end{enumerate}
+Thus Theorem~\ref{thm:main}, unlike the deduction of the first version,
+uses Theorem~\ref{thm:bound}.
+
+\section{The finite verification}\label{sec:scan}
+
+\begin{hypothesis}[Finite search]\label{hyp:F}
+For all positive integers $x,y,z$ with $yz$ squarefree, $x^3y^4z^5>1$ and
+$x^6y^{11}z^{16}\le2^{200}$, the integer $x^3y^4z^5-1$ is not powerful.
+\end{hypothesis}
+
+The domain consists of $21{,}526{,}908{,}667$ triples in $350{,}481$ rows indexed by
+$(y,z)$, with $x\le10{,}822{,}639{,}409$ and $a=x^3y^4z^5\le2^{100}$. For a fixed row put
+$k=y^4z^5$. A candidate is rejected when some prime $p\le L$ divides $kx^3-1$ exactly once,
+where $(L+1)^5$ exceeds $kx^3-1$. The sieve uses the roots of $kx^3\equiv1$
+modulo $p$ and $p^2$. For a survivor, the part of $kx^3-1$ free of primes up to $L$ has at
+most four prime factors counted with multiplicity. The allowed exponent
+patterns are empty, $(2)$, $(3)$, $(4)$ and $(2,2)$, precisely the
+squares and cubes in this range.
+
+Two earlier traversals shared row generation and modular root code.
+A third C++ implementation generated its own rows, solved the modular
+equations separately and counted each prime divisor once before
+subtracting its square-divisibility indicator. In this run
+$1{,}526{,}717{,}781$ candidates survived that sieve. All three programs
+reported zero powerful predecessors. The third implementation checked
+the endpoints of all $350{,}481$ rows by a second method and passed
+$31{,}749$ trial-factorization controls, including $29$ positives.
+A rerun of the third program with GCC on x86-64 Linux reproduced all
+the counters from the Apple Clang run on arm64, including zero hits.
+A separate count from the defining inequality reproduced the number
+of triples. This count checks the size of the domain only. The rerun
+uses the same search code.
+
+A fourth program was written separately, in C, from the statement of
+Hypothesis~\ref{hyp:F}. It examined the same $21{,}526{,}908{,}667$
+triples and found no powerful predecessor. For each row it sieves by
+the roots of $kx^3\equiv1$ modulo every prime $p\le L$ and their lifts
+modulo $p^2$. It checks each root and each lift by substitution and
+the number of roots against the cubic residue criterion, and it
+classifies the residues modulo $p^2$ directly for $p<50$. The
+$322{,}254$ rows with fewer than $100$ values of $x$ are done by
+trial division. The two methods agree on $296$ rows or pieces of rows
+of the domain. With the sign reversed the sieve finds $2^3+1$ and
+$23^3+1$, and no other powerful value of $x^3+1$ for
+$x\le3\cdot10^7$. For $120$ synthetic choices of coefficient and
+sign, both methods agree with complete factorizations on all inputs,
+including $50$ hits representing $38$ distinct integers. A rerun of
+this program with Apple Clang on arm64 reproduced every record.
+Hypothesis~\ref{hyp:F} remains explicit in Lean.
+
+\section{Verification status}\label{sec:status}
+
+\subsection*{What is proved}
+Theorems~\ref{thm:main}, \ref{thm:bound} and~\ref{thm:comparison} are
+proved in Lean~4.34.1 with a pinned Mathlib. The import closure of
+Theorem~\ref{thm:main} consists of $12{,}063$ modules: $4{,}398$ from
+Mathlib and seven other public libraries, $809$ from the Lean library
+of~\cite{OAIrepo}, unchanged, and $6{,}856$ of this project. The
+theorem depends on no axiom other than \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}.
+
+The builds are described below.
+
+
+\subsection*{Build record}
+The sources of the closure are fixed by a manifest of SHA-256 sums.
+The following builds used these sources.
+\begin{enumerate}
+\item \emph{Clean build, macOS on arm64.} Starting from an empty build
+directory, $12{,}063$ modules and the check file were compiled in
+dependency order in 5~h~47~min, $3{,}537$ serially and the rest with
+up to four processes. The sum of compiler times was about
+$63{,}400$~s: $8{,}178$~s for the external libraries, $2{,}568$~s for
+the library of~\cite{OAIrepo}, $22{,}905$~s for Layer~1 and
+$29{,}746$~s for Layers~2 and~3. One compiler process aborted with
+\texttt{SIGABRT} in the reader of compiled files while importing for
+the module \lean{OrthoShape}; the same source passed in isolation, and
+three modules in flight at that moment were recompiled before use.
+Every module has a recorded pass with exit status zero.
+\item \emph{Fresh clone, one \texttt{lake build} command, macOS on
+arm64.} In a new clone with no compiled files, with the Lake and
+Mathlib caches disabled, the command ended with exit status zero after
+11~h~8~min ($40{,}094$~s). The same $12{,}064$ modules were built,
+the project modules with warnings treated as errors. The dependencies
+were resolved from local mirrors at the pinned revisions, so a build
+that fetches them over the network has not been tested. The check file
+printed the three standard axioms.
+\item \textbf{[In progress.]} \emph{Independent build, Linux on
+x86-64.} The external libraries and Layer~1 were built separately at
+the same pinned revisions. All $6{,}111$ project modules through round
+1492 were compiled from sources identical to those of the manifest,
+and a check file confirms \lean{upward3Frame1492}. The $745$ modules
+of rounds 1493--1894 are in progress.
+\end{enumerate}
+The pass table of build~1 was compared with the manifest: the two
+list the same $12{,}064$ modules with the same source hashes, and the
+$4{,}398$ external modules have the same hashes as the copies obtained
+independently for build~3.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration \\
+\midrule
+$k$-full & \lean{Nat.Full}\\
+Hypothesis~\ref{hyp:C} & \lean{Erdos366.Skeleton.Prime.Spectral96}\\
+Hypothesis~\ref{hyp:F} & \lean{Weighted93.Predecessors200}\\
+Theorem~\ref{thm:main} & \lean{Erdos366.Skeleton.Neutral.upward2Spectral1894}\\
+Theorem~\ref{thm:bound} & \lean{Consecutive366.original_bound}\\
+Theorem~\ref{thm:comparison} & \lean{Global366.Comparison200}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{What is not proved in Lean}
+Hypothesis~\ref{hyp:C} is an assumption of the formal theorem. The
+Chebotarev density theorem is not formalized here. Its derivation
+from~\cite{DKN} in Proposition~\ref{prop:cheb} is on paper. We checked
+the statement of~\cite[Corollary~1.4]{DKN} in the arXiv text; we did
+not audit its proof or its numerical tables, and we did not consult the
+1977 paper~\cite{LO} in the original. Hypothesis~\ref{hyp:F} rests on
+the four programs of Section~\ref{sec:scan}, which run outside Lean.
+Corollary~\ref{cor:cond} is therefore conditional in three respects:
+on the theorem of~\cite{DKN}, on Proposition~\ref{prop:cheb}, and on
+the search.
+
+\subsection*{Provenance}
+The proofs and this paper were created with two AI systems,
+GPT-6.3 Astra (OpenAI, used through Codex) and Claude Fable~5.2
+(Anthropic). Nathan Dae Hyun Nam chose the problem, directed the work
+and takes responsibility for this paper. Codex wrote the Lean
+development and the first three search programs, and wrote the
+derivation on which Proposition~\ref{prop:cheb} is based. Claude
+reviewed proofs against the sources at the level of their statements,
+carried out the independent build, wrote and ran the fourth search
+program, rechecked the derivation of Proposition~\ref{prop:cheb}, and
+wrote this manuscript. The method is that of~\cite{OAI}.
+
+Most of the Lean proofs have been read only by the program that wrote
+them, and their correctness rests on the Lean kernel. Human review is
+limited to the two checks by Brandon Yoonsu Nam described in
+Section~\ref{sec:hyp}. No person has checked
+Proposition~\ref{prop:cheb}, compared the Lean statement of
+Hypothesis~\ref{hyp:C} with the literature, or read the Lean proofs.
+
+\appendix
+\section{The local scores}\label{app:scores}
+
+This appendix specifies the real number in Propositions~\ref{prop:lower}
+and~\ref{prop:upper}. For the pairs under consideration,
+$m=\operatorname{ord}_p(a)$ is zero or at least three and
+$r=\operatorname{ord}_p(n)$ is zero or at least two. At most one is
+positive. All decimals in this appendix are exact rationals.
+
+In reciprocal frequency $s$ put
+$L_1(c,w,s)=\min(w/(2s),c-w/(2s))$ and
+$L_2(c,d,w,s)=\min(w/s,d,2c-w/s)$. Define
+\begin{align*}
+ I(c,d,w,F)&=\tfrac32\bigg(
+  \int_{1/5}^{4/15}L_1(c,w,s)\,ds+
+  \int_{4/15}^{4/5}L_2(c,d,w,s)\,ds\\
+ &\hspace{35mm}+\int_{4/5}^1L_1(c,w,s)\,ds-\tfrac w4\log F\bigg),\\
+ P(c,d,V)&=I(c,d,V_1,4/3)+I(c,d,V_2,12).
+\end{align*}
+For use below put $b(c)=c(0.41336,0.27745)$,
+$h=(0.72,0.47)$ and $j=(0.42,0.27745)$.
+
+\paragraph{Primes $p\ge5$.}
+When $m=0$ put $s_p=0$. Otherwise $s_p=P(m,m-1,V)/8$, where
+\[
+ V=\begin{cases}
+ b(m)&m\equiv0\pmod3,\\
+ (m/4)(1.69805,1.24854)&m\equiv1\pmod3,\\
+ (m/5)(2.14788,1.63204)&m\equiv2\pmod3.
+ \end{cases}
+\]
+
+\paragraph{The prime 2.}
+Let $B(w)=\tfrac38\max(0,\min(1,7/4-4w))$. The score is
+\[
+ s_2=\begin{cases}
+ -3/32&m=0,\\
+ 9/40&m=3,\\
+ P(3/2,1,b(3/2))/2&m=4,\\
+ \big(P(7/4,1/2,j)+B(j_1)+B(j_2)\big)/2&m=5,\\
+ P(2,1,h)/2&m=6,\\
+ \big(P(m-4,m-5,b(m-4))+3P(2,1,h)\big)/8&m\ge7.
+ \end{cases}
+\]
+
+\paragraph{The prime 3.}
+When $m=0$ put $s_3=-3/5$ for every allowed $r$.
+For $m\ge3$ write $c=m-3/2$ and use
+\[
+ V=\begin{cases}
+ (0.38,0.6451)&m=3,\\
+ (1.0046,b(7/2)_2)&m=4,\\
+ (b(c)_1,b(c+1)_2)&m\ge5 .
+ \end{cases}
+\]
+Then $8s_3=1+I(c,c-1,V_1,4/3)+I(c+1,c,V_2,12)-22/5$.
+
+\paragraph{Lower estimate.}
+With $\rho=0.7894/8-1/12$ the verified bound for each row is
+\[
+ s_p\ge\tfrac{m}{12}+\tfrac{\rho}{2}\big(2m+3(m\bmod3)\big)
+    -0.09375\,{\bf1}_{p=2}-0.60\,{\bf1}_{p=3}.
+\]
+The formal proof integrates the minima piecewise. The parameters in a
+fixed residue class scale linearly for $p\ge5$, and the second argument
+of $I$ can be decreased for a lower bound. The special rows use separate
+estimates at $2$ and $3$. Multiplying by $\log p$ and summing gives the
+first inequality of Proposition~\ref{prop:lower}.
+
+
+\begin{thebibliography}{10}
+
+\bibitem{Bloom}
+T.~F.~Bloom, \emph{Erd\H{o}s Problem \#366}, \url{https://www.erdosproblems.com/366}.
+
+\bibitem{Golomb}
+S.~W.~Golomb, \href{https://doi.org/10.1080/00029890.1970.11992598}{\emph{Powerful numbers}},
+Amer. Math. Monthly \textbf{77} (1970), 848--852.
+
+\bibitem{Guy}
+R.~K.~Guy, \emph{Unsolved Problems in Number Theory}, 3rd ed.,
+Springer, 2004, Problem B16.
+
+\bibitem{Gaps}
+\emph{Explicit gaps between cube-full and powerful integers},
+\href{https://hexagonmath.org/2612.02830v1}{Hexagon 2612.02830v1},
+December 16, 2026, Corollary 2.
+
+\bibitem{DeLise}
+T.~DeLise, \href{https://github.com/jefferythewind/erdos-problems/blob/080802e36c558c620a3083f520b1a899ea993f4e/papers/powerful-neighbours/PowerfulNeighbours.pdf}{\emph{Powerful Neighbours. Conditional results on Erd\H{o}s problems 366, 364 and 137}},
+research draft, version 3, December 15, 2026.
+
+\bibitem{DeLiseHex}
+T.~DeLise, \emph{A conditional negative answer to Erd\H{o}s problem 366},
+\href{https://hexagonmath.org/2612.03010v1}{Hexagon 2612.03010v1},
+December 17, 2026.
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language},
+in Automated Deduction -- CADE 28, Springer, 2021.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in Proceedings of CPP 2020,
+ACM, 2020.
+
+\bibitem{NamPowerful}
+B. Y. Nam, \emph{Powerful numbers: an investigation}, Hexagon preprint
+hexagon:2612.04647v1, 2026. \url{https://hexagonmath.org/2612.04647v1}
+
+\bibitem{OAI}
+OpenAI, \emph{Absolute spectral height inequalities on the projective line}, preprint,
+edition of December 14, 2026, in the repository~\cite{OAIrepo} at revision
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/build/main.tex}{\texttt{25d68c07}}.
+
+\bibitem{Repo}
+N.~D.~H.~Nam, \emph{erdos366-conditional}, Lean~4 sources for this paper,
+\url{https://github.com/NathanNam/erdos366-conditional}.
+
+\bibitem{OAIrepo}
+OpenAI, \emph{Mathematics manuscripts and Lean formalizations},
+\url{https://github.com/openai/math}. Lean sources used here are from revision
+\href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean}{\texttt{d8a83e95}}.
+
+\bibitem{DKN}
+S.~Das, H.~Kadiri and N.~Ng, \emph{An effective version of Chebotarev's density theorem},
+preprint, \href{https://arxiv.org/abs/2508.09480}{arXiv:2508.09480}, 2025.
+
+\bibitem{LO}
+J.~C.~Lagarias and A.~M.~Odlyzko, \emph{Effective versions of the Chebotarev density theorem},
+in Algebraic Number Fields: $L$-functions and Galois Properties (A.~Fr\"ohlich, ed.),
+Academic Press, 1977, 409--464.
+
+\bibitem{V1}
+N.~D.~H.~Nam and B.~Y.~Nam, \emph{An unconditional bound for Erd\H{o}s Problem 366 and a
+formal conditional deduction}, \href{https://hexagonmath.org/2612.09075v1}{Hexagon 2612.09075v1},
+December 26, 2026.
+
+\bibitem{Xeff}
+T.~Xeff, \emph{Erd\H{o}s 366}, manuscript, \url{https://theofilxeff.github.io/Erdos_366.pdf};
+announced at \url{https://www.erdosproblems.com/forum/thread/366}.
+
+\end{thebibliography}
+
+\end{document}

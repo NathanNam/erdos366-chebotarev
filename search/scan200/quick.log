@@ -1,0 +1,8 @@
+Verified exact endpoints and coverage of 350481 rows with 21526908668 triples.
+Maxima y, z, x, k 297353 5791 10822639409 7817885362159742078881
+Positive predecessors 21526908667
+Synthetic predecessors 10256 positive hits 40, exact trial-division agreement.
+Reverse control 128 matched both (8,9) and (12167,12168).
+Reverse control 1024 matched both (8,9) and (12167,12168).
+High-end exact-power tests 2000, adjacent comparisons 4000, endpoint checks passed.
+Checked 16830 long rows, 168186838 coefficient-prime cases and 168057623 lifts.

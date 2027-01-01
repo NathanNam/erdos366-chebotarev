@@ -1,0 +1,4 @@
+Synthetic predecessors 10256 positive hits 40, exact trial-division agreement.
+Reverse control 128 matched both (8,9) and (12167,12168).
+Reverse control 1024 matched both (8,9) and (12167,12168).
+High-end exact-power tests 2000, adjacent comparisons 4000, endpoint checks passed.

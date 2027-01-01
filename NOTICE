@@ -1,0 +1,54 @@
+erdos366-chebotarev
+Copyright 2026-2027 Nathan Dae Hyun Nam and Brandon Yoonsu Nam
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The Lean sources in lean/src were produced with the AI systems GPT-6.3 Astra
+(OpenAI, used through Codex) and Claude Fable 5.2 (Anthropic) under the
+direction of Nathan Dae Hyun Nam.
+
+This product includes, or adapts material from, the works listed below. All
+are licensed under the Apache License, Version 2.0. The notices inside the
+individual files are retained. The full inventory, file by file, is in
+docs/third-party.md; that inventory records which entries have not yet been
+confirmed at the original source revision.
+
+1. OpenAI, "Mathematics manuscripts and Lean formalizations",
+   https://github.com/openai/math, commit
+   d8a83e95f2784780115951f4e26343f0de305676. The 809 files under
+   lean/src/OAI are included verbatim from lean/OAI at that commit
+   (docs/oai-file-audit.csv). Several project files adapt code or arguments
+   from the same library; they are listed in docs/third-party.md.
+   The mathematical method formalized here is that of the OpenAI preprint
+   "Absolute spectral height inequalities on the projective line"
+   (edition of December 14, 2026) and its companion texts.
+
+2. Mathlib, https://github.com/leanprover-community/mathlib4.
+   The build fetches Mathlib at commit
+   d13f23b723b8a846827a245b89c10fc7d3f11612 together with Batteries, Aesop, Qq,
+   Plausible, ProofWidgets, ImportGraph, LeanSearchClient and Cli.
+   In addition, the following project files contain material copied or adapted
+   from Mathlib (master, commit 61e98f632101feebd747533ec2eaa116c1c7bd25,
+   unless stated otherwise):
+     lean/src/PntCompactSupport.lean  (Copyright (c) 2026 Terence Tao;
+                                       authors Terence Tao, Moritz Doll)
+     lean/src/PntWienerIkehara.lean   (Copyright (c) 2026 The
+     lean/src/PntWeak.lean             PrimeNumberTheoremAnd contributors)
+     lean/src/PntCompat.lean          (Sébastien Gouëzel, Floris van Doorn,
+                                       Yury Kudryashov, Moritz Doll)
+     lean/src/PntCompat2.lean         (eleven short extracts; authors listed
+                                       in docs/third-party.md)
+     lean/src/PntCompat3.lean         (Copyright (c) 2025 Alastair Irving;
+                                       authors Alastair Irving, Terry Tao,
+                                       Ruben Van de Velde)
+     lean/src/TwelveFibres.lean       (adapted from Mathlib/RingTheory/Norm/
+                                       Basic.lean at the build commit;
+                                       Copyright (c) 2021 Anne Baanen)
+
+3. Formal Conjectures, https://github.com/google-deepmind/formal-conjectures
+   (Copyright 2025 The Formal Conjectures Authors), and a reduction by
+   @woud420 published through Left to Solve,
+   https://github.com/lefttosolve2/open-math-agents, commit
+   305ce9bb707b48e7fa50bd6cc6c8a2fefbacba94 (Copyright 2026 Guillaume Baud and
+   the Left to Solve contributors). lean/src/Finish93.lean takes the definition
+   Nat.Full from the first and part of a reduction from the second.

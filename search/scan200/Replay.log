@@ -1,0 +1,72 @@
+Verified exact endpoints and coverage of 350481 rows with 21526908668 triples.
+Maxima y, z, x, k 297353 5791 10822639409 7817885362159742078881
+Positive predecessors 21526908667
+
+real	0m0.213s
+user	0m0.034s
+sys	0m0.001s
+Synthetic predecessors 10256 positive hits 40, exact trial-division agreement.
+Reverse control 128 matched both (8,9) and (12167,12168).
+Reverse control 1024 matched both (8,9) and (12167,12168).
+High-end exact-power tests 2000, adjacent comparisons 4000, endpoint checks passed.
+
+real	0m13.203s
+user	0m50.309s
+sys	0m0.174s
+Checked 16830 long rows, 168186838 coefficient-prime cases and 168057623 lifts.
+predecessors 503316480 seconds 1.29061
+predecessors 1006632960 seconds 2.17034
+predecessors 1509949440 seconds 3.02118
+predecessors 2013265920 seconds 3.91584
+predecessors 2516582400 seconds 4.80022
+predecessors 3003121664 seconds 5.59838
+predecessors 3506438144 seconds 6.58116
+predecessors 4009754624 seconds 7.53018
+predecessors 4513071104 seconds 8.4039
+predecessors 5016387584 seconds 9.21018
+predecessors 5502926848 seconds 10.0893
+predecessors 6006243328 seconds 10.8798
+predecessors 6509559808 seconds 11.8869
+predecessors 7012876288 seconds 13.0857
+predecessors 7516192768 seconds 14.0992
+predecessors 8002732032 seconds 15.0861
+predecessors 8506048512 seconds 16.1383
+predecessors 9009364992 seconds 17.132
+predecessors 9512681472 seconds 18.0137
+predecessors 10015997952 seconds 18.9532
+predecessors 10502537216 seconds 19.9398
+predecessors 11005853696 seconds 20.9624
+predecessors 11509170176 seconds 21.7983
+predecessors 12012486656 seconds 22.735
+predecessors 12515803136 seconds 23.7988
+predecessors 13002342400 seconds 25.0086
+predecessors 13505658880 seconds 26.3348
+predecessors 14008975360 seconds 27.4611
+predecessors 14512291840 seconds 28.4357
+predecessors 15015608320 seconds 29.5592
+predecessors 15502147584 seconds 30.5379
+predecessors 16005464064 seconds 31.5414
+predecessors 16508780544 seconds 32.6759
+predecessors 17012097024 seconds 33.6958
+predecessors 17515413504 seconds 34.7072
+predecessors 18001952768 seconds 35.6693
+predecessors 18505269248 seconds 36.8004
+predecessors 19008585728 seconds 37.7095
+predecessors 19511902208 seconds 38.6464
+predecessors 20015218687 seconds 39.5326
+predecessors 20501757951 seconds 40.6778
+predecessors 21004785633 seconds 41.7319
+predecessors 21500004878 seconds 44.0144
+finished 21526908667 seconds 52.4361
+
+real	0m52.638s
+user	3m26.303s
+sys	0m0.695s
+Rows 350481 triples 21526908668 alternate tasks 351703
+b=a-1 tested positive pairs 21526908667 direct 4658299 long sieve survivors 1541718624 pairs 0
+
+real	1m0.997s
+user	3m59.125s
+sys	0m0.822s
+Rows 350481 candidates 21526908668 jobs 351079
+Orientation b=a-1 visited 21526908667 sieve survivors (long jobs only) 1497519066 pairs 0

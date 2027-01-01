@@ -1,0 +1,4 @@
+result lines 350622 (distinct jobs 350622), rows 350481, largest squarefree z 5791, largest y 297353
+every row is covered exactly once from x = 1 (x = 2 for y = z = 1) to its largest x
+values examined 21526908667, left unmarked by the sieve or trial division 1479554789, powerful values 0
+PASS: no admissible triple gives a powerful x^3 y^4 z^5 - 1

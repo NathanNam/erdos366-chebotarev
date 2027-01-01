@@ -1,0 +1,5 @@
+1. sieve = trial division on 416 job pairs (values, unmarked, powerful list); 720870 values of x, 138285 unmarked, 50 powerful values
+   of these, 296 pairs are rows or pieces of rows of the real domain, with 480871 values, 68744 unmarked, 0 powerful
+2. x^3 + 1, method 0, x <= 30000000: 2 powerful values at x = 2 23
+2. x^3 + 1, method 1, x <= 60000: 2 powerful values at x = 2 23
+3. 240 synthetic jobs agree with sympy factorizations: 100 powerful values in the two methods together (50 distinct), for k = 1..60, x <= 2000, both signs

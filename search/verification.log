@@ -1,0 +1,165 @@
++ clang++ --version
++ head -n 2
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+Target: arm64-apple-darwin25.2.0
++ python3 --version
+Python 3.14.0
++ shasum -a 256 -c SHA256SUMS
+scan200/Audit.md: OK
+scan200/CostReplay.log: OK
+scan200/Replay.log: OK
+scan200/controls.cpp: OK
+scan200/controls.log: OK
+scan200/coverage.log: OK
+scan200/crosscheck.cpp: OK
+scan200/crosscheck.log: OK
+scan200/lift_audit.cpp: OK
+scan200/lifts.log: OK
+scan200/progress.log: OK
+scan200/quick.log: OK
+scan200/recheck.sh: OK
+scan200/results.log: OK
+scan200/roots.hpp: OK
+scan200/row_audit.py: OK
+scan200/rows.py: OK
+scan200/scan200.cpp: OK
+thirdscan/README.md: OK
+thirdscan/full.log: OK
+thirdscan/test.log: OK
+thirdscan/third.cpp: OK
+recount.py: OK
+recount.log: OK
+++ mktemp -d ../scan-replay.XXXXXXXX
++ run=../scan-replay.jhjU1PGL
++ python3 -B recount.py
++ cmp ../scan-replay.jhjU1PGL/recount.log recount.log
++ cat ../scan-replay.jhjU1PGL/recount.log
+Verified exact endpoints and coverage of 350481 rows with 21526908668 triples.
+Maxima y, z, x, k 297353 5791 10822639409 7817885362159742078881
+Positive predecessors 21526908667
+Job counts in program order 351703 351079 350622
+Direct tests from job geometry in programs 1 and 2 4658299 4658299
+PASS. Domain and job counts only. No sieve or residual tests rerun.
++ python3 -B scan200/rows.py
++ shasum -a 256 ../scan-replay.jhjU1PGL/rows.txt
+b412196983b4c48b12df1ffb31dbc09760b0e57e7b52df7cc6b4603384dead1f  ../scan-replay.jhjU1PGL/rows.txt
++ python3 -B scan200/row_audit.py ../scan-replay.jhjU1PGL/rows.txt
++ cmp ../scan-replay.jhjU1PGL/coverage.log scan200/coverage.log
++ cat ../scan-replay.jhjU1PGL/coverage.log
+Verified exact endpoints and coverage of 350481 rows with 21526908668 triples.
+Maxima y, z, x, k 297353 5791 10822639409 7817885362159742078881
+Positive predecessors 21526908667
++ for program in controls lift_audit scan200 crosscheck
++ clang++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread scan200/controls.cpp -o ../scan-replay.jhjU1PGL/controls
++ ../scan-replay.jhjU1PGL/controls
+real 0.51
+user 0.05
+sys 0.00
++ case "$program" in
++ expected=controls
++ cmp ../scan-replay.jhjU1PGL/controls.log scan200/controls.log
++ cat ../scan-replay.jhjU1PGL/controls.log
+Synthetic predecessors 10256 positive hits 40, exact trial-division agreement.
+Reverse control 128 matched both (8,9) and (12167,12168).
+Reverse control 1024 matched both (8,9) and (12167,12168).
+High-end exact-power tests 2000, adjacent comparisons 4000, endpoint checks passed.
++ for program in controls lift_audit scan200 crosscheck
++ clang++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread scan200/lift_audit.cpp -o ../scan-replay.jhjU1PGL/lift_audit
++ ../scan-replay.jhjU1PGL/lift_audit
+real 12.89
+user 48.88
+sys 0.08
++ case "$program" in
++ expected=lifts
++ cmp ../scan-replay.jhjU1PGL/lift_audit.log scan200/lifts.log
++ cat ../scan-replay.jhjU1PGL/lift_audit.log
+Checked 16830 long rows, 168186838 coefficient-prime cases and 168057623 lifts.
++ for program in controls lift_audit scan200 crosscheck
++ clang++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread scan200/scan200.cpp -o ../scan-replay.jhjU1PGL/scan200
++ ../scan-replay.jhjU1PGL/scan200
+predecessors 503316480 seconds 1.28109
+predecessors 1006632960 seconds 2.24505
+predecessors 1509949440 seconds 3.07731
+predecessors 2013265920 seconds 3.95362
+predecessors 2516582400 seconds 4.81934
+predecessors 3003121664 seconds 5.56621
+predecessors 3506438144 seconds 6.50756
+predecessors 4009754624 seconds 7.42271
+predecessors 4513071104 seconds 8.25173
+predecessors 5016387584 seconds 9.02177
+predecessors 5502926848 seconds 9.86389
+predecessors 6006243328 seconds 10.6221
+predecessors 6509559808 seconds 11.5871
+predecessors 7012876288 seconds 12.6782
+predecessors 7516192768 seconds 13.5771
+predecessors 8002732032 seconds 14.4418
+predecessors 8506048512 seconds 15.3794
+predecessors 9009364992 seconds 16.2511
+predecessors 9512681472 seconds 17.0191
+predecessors 10015997952 seconds 17.8419
+predecessors 10502537216 seconds 18.7019
+predecessors 11005853696 seconds 19.5851
+predecessors 11509170176 seconds 20.3375
+predecessors 12012486656 seconds 21.2368
+predecessors 12515803136 seconds 22.25
+predecessors 13002342400 seconds 23.3997
+predecessors 13505658880 seconds 24.5385
+predecessors 14008975360 seconds 25.5321
+predecessors 14512291840 seconds 26.3803
+predecessors 15015608320 seconds 27.377
+predecessors 15502147584 seconds 28.2206
+predecessors 16005464064 seconds 29.1303
+predecessors 16508780544 seconds 30.2296
+predecessors 17012097024 seconds 31.125
+predecessors 17515413504 seconds 32.0206
+predecessors 18001952768 seconds 32.8449
+predecessors 18505269248 seconds 33.7652
+predecessors 19008585728 seconds 34.5675
+predecessors 19511902208 seconds 35.3733
+predecessors 20015218687 seconds 36.143
+predecessors 20501298603 seconds 37.1598
+predecessors 21004785633 seconds 38.088
+predecessors 21500004878 seconds 40.1886
+finished 21526908667 seconds 47.4871
+real 47.70
+user 187.85
+sys 0.20
++ case "$program" in
++ expected=results
++ cmp ../scan-replay.jhjU1PGL/scan200.log scan200/results.log
++ cat ../scan-replay.jhjU1PGL/scan200.log
+Rows 350481 triples 21526908668 alternate tasks 351703
+b=a-1 tested positive pairs 21526908667 direct 4658299 long sieve survivors 1541718624 pairs 0
++ for program in controls lift_audit scan200 crosscheck
++ clang++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread scan200/crosscheck.cpp -o ../scan-replay.jhjU1PGL/crosscheck
++ ../scan-replay.jhjU1PGL/crosscheck
+real 55.79
+user 220.34
+sys 0.19
++ case "$program" in
++ expected=crosscheck
++ cmp ../scan-replay.jhjU1PGL/crosscheck.log scan200/crosscheck.log
++ cat ../scan-replay.jhjU1PGL/crosscheck.log
+Rows 350481 candidates 21526908668 jobs 351079
+Orientation b=a-1 visited 21526908667 sieve survivors (long jobs only) 1497519066 pairs 0
++ clang++ -std=c++17 -O3 -mcpu=native -pthread -Wall -Wextra thirdscan/third.cpp -o ../scan-replay.jhjU1PGL/third
++ ../scan-replay.jhjU1PGL/third test
++ cmp ../scan-replay.jhjU1PGL/test.log thirdscan/test.log
++ cat ../scan-replay.jhjU1PGL/test.log
+synthetic comparison by trial factorization 31749 checks; 29 positives
+all triples at 72 bits, direct enumeration and direct factorization 7973 hits 0
+boundary, perfect-power and residue controls passed
+all-residue direct tests 8213 planted modular tests 328096 primes 82025 planted p^2*t^3 tests 188
+fixed-200 direct products and trial squarefreeness verified 350481 rows 21526908667 candidates
+PASS
++ ../scan-replay.jhjU1PGL/third 200 4
+real 35.81
+user 142.87
+sys 0.14
++ head -n 2 thirdscan/full.log
++ cmp ../scan-replay.jhjU1PGL/full.log ../scan-replay.jhjU1PGL/expected-third.log
++ cat ../scan-replay.jhjU1PGL/full.log
+bits 200 threads 4 rows 350481 jobs 350622 expected 21526908667
+visited 21526908667 survivors 1526717781 stripped 414623215 hits 0
++ echo 'PASS All deterministic outputs match the archived search results.'
+PASS All deterministic outputs match the archived search results.
