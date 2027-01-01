@@ -3,7 +3,7 @@
 Lean 4 sources, search code and documentation for
 
 > N. D. H. Nam and B. Y. Nam, *Erdős Problem 366: a formal reduction to the
-> Chebotarev density theorem and a finite computation* (version 2 of Hexagon 2612.09075).
+> Chebotarev density theorem and a finite computation* (Hexagon 2612.09075, version 2 onwards).
 
 ## What is proved
 
