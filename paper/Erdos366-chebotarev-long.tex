@@ -39,7 +39,7 @@ Chebotarev density theorem and a finite computation.\\ The structure of the form
 \author{Nathan Dae Hyun Nam}
 \author{Brandon Yoonsu Nam}
 \thanks{Nathan Dae Hyun Nam: ORCID 0009-0009-7587-4080.}
-\date{January 1, 2027. Draft of the long companion to version 2; not submitted.}
+\date{January 1, 2027. Version 2.}
 \hypersetup{pdftitle={Erdos Problem 366: a formal reduction to the Chebotarev density theorem and a finite computation},pdfauthor={Nathan Dae Hyun Nam, Brandon Yoonsu Nam}}
 \begin{abstract}
 Erd\H{o}s Problem~366 asks whether a powerful integer $n$ can have a
@@ -423,7 +423,9 @@ Theorem~\ref{thm:main} depends on a short list of definitions:
 \lean{Nat.Full}, \lean{Erdos366Paper.NoSolution},
 \lean{Weighted93.Predecessors200} and
 \lean{Erdos366.Skeleton.Prime.Spectral96} with the four definitions it
-unfolds to. These are reproduced with commentary in the repository.
+unfolds to. These are reproduced with commentary in the
+repository~\cite{Repo2}, which contains the Lean sources, the search
+programs and the build records.
 
 
 \section{Architecture of the development}\label{sec:arch}
@@ -1185,12 +1187,13 @@ the project modules with warnings treated as errors. The dependencies
 were resolved from local mirrors at the pinned revisions, so a build
 that fetches them over the network has not been tested. The check file
 printed the three standard axioms.
-\item \textbf{[In progress.]} \emph{Independent build, Linux on
-x86-64.} The external libraries and Layer~1 were built separately at
-the same pinned revisions. All $6{,}111$ project modules through round
-1492 were compiled from sources identical to those of the manifest,
-and a check file confirms \lean{upward3Frame1492}. The $745$ modules
-of rounds 1493--1894 are in progress.
+\item \emph{Independent build, Linux on x86-64.} The external
+libraries and Layer~1 were built separately at the same pinned
+revisions. All $6{,}111$ project modules through round 1492 were
+compiled from sources identical to those of the manifest, and a check
+file confirms \lean{upward3Frame1492}. At the time of writing the
+remaining $745$ modules, of rounds 1493--1894, had not all been
+compiled on that machine.
 \end{enumerate}
 The pass table of build~1 was compared with the manifest: the two
 list the same $12{,}064$ modules with the same source hashes, and the
@@ -1378,6 +1381,10 @@ Academic Press, 1977, 409--464.
 N.~D.~H.~Nam and B.~Y.~Nam, \emph{An unconditional bound for Erd\H{o}s Problem 366 and a
 formal conditional deduction}, \href{https://hexagonmath.org/2612.09075v1}{Hexagon 2612.09075v1},
 December 26, 2026.
+
+\bibitem{Repo2}
+N.~D.~H.~Nam, \emph{erdos366-chebotarev}, Lean~4 sources, search programs and documentation
+for this paper, \url{https://github.com/NathanNam/erdos366-chebotarev}.
 
 \bibitem{Xeff}
 T.~Xeff, \emph{Erd\H{o}s 366}, manuscript, \url{https://theofilxeff.github.io/Erdos_366.pdf};

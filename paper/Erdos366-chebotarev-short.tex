@@ -39,7 +39,7 @@ Chebotarev density theorem and a finite computation}
 \author{Nathan Dae Hyun Nam}
 \author{Brandon Yoonsu Nam}
 \thanks{Nathan Dae Hyun Nam: ORCID 0009-0009-7587-4080.}
-\date{January 1, 2027. Draft of version 2; not submitted.}
+\date{January 1, 2027. Version 2.}
 \hypersetup{pdftitle={Erdos Problem 366: a formal reduction to the Chebotarev density theorem and a finite computation},pdfauthor={Nathan Dae Hyun Nam, Brandon Yoonsu Nam}}
 \begin{abstract}
 Erd\H{o}s Problem~366 asks whether a powerful integer $n$ can have a
@@ -420,7 +420,9 @@ Theorem~\ref{thm:main} depends on a short list of definitions:
 \lean{Nat.Full}, \lean{Erdos366Paper.NoSolution},
 \lean{Weighted93.Predecessors200} and
 \lean{Erdos366.Skeleton.Prime.Spectral96} with the four definitions it
-unfolds to. These are reproduced with commentary in the repository.
+unfolds to. These are reproduced with commentary in the
+repository~\cite{Repo2}, which contains the Lean sources, the search
+programs and the build records.
 
 \section{The reduction}\label{sec:reduction}
 
@@ -682,12 +684,12 @@ on arm64. It ended with exit status zero after 11~h~8~min and built the
 same $12{,}064$ modules. The dependencies were resolved from local
 mirrors at the pinned revisions; a build that fetches them over the
 network has not been tested.
-\item \textbf{[In progress.]} An independent build under Linux on
-x86-64, on a second machine, with separately obtained copies of the
-external libraries. It is complete for all project modules through
+\item An independent build under Linux on x86-64, on a second
+machine, with separately obtained copies of the external libraries.
+At the time of writing it is complete for all project modules through
 round~1492 ($6{,}111$ of $6{,}856$), which include the grouped price
-inequality, and a check file there confirms
-\lean{upward3Frame1492}. The last $745$ modules are being compiled.
+inequality, and a check file there confirms \lean{upward3Frame1492}.
+The remaining $745$ modules had not all been compiled on that machine.
 \end{enumerate}
 Builds~1 and~2 were run by the system that wrote the proofs. Their
 record was compared with the manifest and with the copies of the
@@ -874,6 +876,10 @@ Academic Press, 1977, 409--464.
 N.~D.~H.~Nam and B.~Y.~Nam, \emph{An unconditional bound for Erd\H{o}s Problem 366 and a
 formal conditional deduction}, \href{https://hexagonmath.org/2612.09075v1}{Hexagon 2612.09075v1},
 December 26, 2026.
+
+\bibitem{Repo2}
+N.~D.~H.~Nam, \emph{erdos366-chebotarev}, Lean~4 sources, search programs and documentation
+for this paper, \url{https://github.com/NathanNam/erdos366-chebotarev}.
 
 \bibitem{Xeff}
 T.~Xeff, \emph{Erd\H{o}s 366}, manuscript, \url{https://theofilxeff.github.io/Erdos_366.pdf};
